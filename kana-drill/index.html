@@ -1,0 +1,1499 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kana Drill</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* Layout: one centered column (max 560px). Three views share it: setup card, practice stage, results summary. */
+:root {
+  --bg: #F4F5F7;
+  --surface: #FFFFFF;
+  --ink: #15171C;
+  --muted: #667085;
+  --line: #E2E5EA;
+  --accent: #2B4A7A;        /* ai-zome indigo */
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E8EEF7;
+  --bad: #C62828;
+  --bad-soft: #FDECEC;
+  --good: #1B7F4F;
+  --good-soft: #E6F4EC;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-kana: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1115; --surface: #171A20; --ink: #ECEEF2; --muted: #9AA3B2; --line: #262B34;
+    --accent: #8DB0E6; --accent-ink: #0F1115; --accent-soft: #1D2738;
+    --bad: #FF7B72; --bad-soft: #3A1C1E; --good: #5CD39A; --good-soft: #15291F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1115; --surface: #171A20; --ink: #ECEEF2; --muted: #9AA3B2; --line: #262B34;
+  --accent: #8DB0E6; --accent-ink: #0F1115; --accent-soft: #1D2738;
+  --bad: #FF7B72; --bad-soft: #3A1C1E; --good: #5CD39A; --good-soft: #15291F;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-text-size-adjust: 100%;
+}
+.app { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 1rem; font-weight: 600; }
+.sub { color: var(--muted); }
+.brand { display: flex; flex-direction: column; gap: 4px; padding-inline: 4px; }
+.brand .jp { font-family: var(--font-kana); color: var(--accent); font-weight: 500; letter-spacing: .08em; font-size: .85rem; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.stack { display: flex; flex-direction: column; gap: 22px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+legend, .label { padding: 0; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+
+/* segmented controls (script + word count) */
+.segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+.segmented label { display: block; min-width: 0; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented span { display: block; text-align: center; padding: 10px 6px; border-radius: 9px; color: var(--muted); font-weight: 500; cursor: pointer; user-select: none; }
+.segmented input:checked + span { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.10); }
+.segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* switches */
+.options { display: flex; flex-direction: column; }
+.option { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.option:first-child { border-top: 0; padding-top: 0; }
+.option:last-child { padding-bottom: 0; }
+.option .t { display: flex; flex-direction: column; min-width: 0; }
+.option .t b { font-weight: 500; }
+.option .t small { color: var(--muted); font-size: .8rem; }
+.option .t .kana { font-family: var(--font-kana); }
+.switch { position: relative; flex: none; width: 44px; height: 26px; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switch i { position: absolute; inset: 0; border-radius: 99px; background: var(--line); transition: background .15s; pointer-events: none; }
+.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
+.switch input:checked + i { background: var(--accent); }
+.switch input:checked + i::after { transform: translateX(18px); }
+.switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* buttons */
+button { font: inherit; color: inherit; cursor: pointer; }
+.btn { appearance: none; border: 0; border-radius: 12px; padding: 14px 20px; font-weight: 600; background: var(--accent); color: var(--accent-ink); transition: filter .12s, transform .06s; }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.block { width: 100%; font-size: 1rem; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.ghost:hover { background: var(--bg); filter: none; }
+.link { appearance: none; background: none; border: 0; padding: 4px 0; color: var(--muted); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.review-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 12px; background: var(--accent-soft); }
+.review-box p { min-width: 0; }
+.review-box .big { font-weight: 600; }
+.pool { text-align: center; color: var(--muted); font-size: .85rem; }
+
+/* practice */
+.practice { display: flex; flex-direction: column; gap: 14px; }
+.topbar { display: flex; align-items: center; gap: 12px; }
+.topbar .count { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 500; }
+.bar { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar > div { height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .3s ease; }
+.stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: min(46vh, 340px); text-align: center; padding: 16px 8px; }
+.word {
+  --n: 4;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  font-family: var(--font-kana); font-weight: 500; line-height: 1.25;
+  font-size: clamp(2.25rem, calc(min(84vw, 480px) / var(--n)), 6.5rem);
+  overflow-wrap: anywhere;
+}
+.seg { border-radius: .14em; padding-inline: .02em; transition: color .15s, background .15s; }
+.seg.bad { color: var(--bad); background: var(--bad-soft); }
+.seg.missing { color: var(--bad); text-decoration: underline dashed; text-decoration-thickness: .05em; text-underline-offset: .14em; }
+.seg.good { color: var(--good); }
+.meaning { min-height: 1.5em; color: var(--muted); }
+.romaji { min-height: 1.6em; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.romaji.good { color: var(--good); }
+.answer { display: flex; flex-direction: column; gap: 10px; }
+.field { display: flex; gap: 8px; }
+.field input[type="text"] {
+  flex: 1; min-width: 0; font: inherit; font-size: 1.125rem; /* 16px+ prevents iOS zoom */
+  padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+}
+.field input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field.err input[type="text"] { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+.field.ok input[type="text"] { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+.field.shake { animation: shake .32s; }
+@keyframes shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
+.msg { min-height: 1.4em; font-weight: 600; text-align: center; }
+.msg.bad { color: var(--bad); }
+.msg.good { color: var(--good); }
+.helper { display: flex; justify-content: center; min-height: 28px; }
+
+/* results */
+.score { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 8px 0 4px; }
+.score .num { font-size: 3.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.stat { border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; }
+.stat b { font-size: 1.5rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat span { font-size: .8rem; }
+.stat.right { background: var(--good-soft); color: var(--good); }
+.stat.wrong { background: var(--bad-soft); color: var(--bad); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list li { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: center; column-gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; }
+.list .k { font-family: var(--font-kana); font-size: 1.35rem; font-weight: 500; overflow-wrap: anywhere; }
+.list .r { min-width: 0; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.list .r b { color: var(--ink); font-weight: 600; }
+.badge { font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; padding: 3px 9px; border-radius: 99px; background: var(--bad-soft); color: var(--bad); white-space: nowrap; }
+.badge.good { background: var(--good-soft); color: var(--good); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions .btn { flex: 1 1 160px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .field.shake { animation: none; }
+  .bar > div, .btn, .switch i, .switch i::after, .seg { transition: none; }
+}
+@media (max-width: 420px) {
+  .card { padding: 16px; }
+  .btn { padding-inline: 16px; }
+}
+</style>
+
+<div class="app">
+  <header class="brand">
+    <span class="jp">ひらがな · カタカナ</span>
+    <h1>Kana Drill</h1>
+  </header>
+
+  <!-- SETUP -->
+  <section id="view-setup" class="card">
+    <form id="setup-form" class="stack" autocomplete="off">
+      <fieldset>
+        <legend>Script</legend>
+        <div class="segmented" role="radiogroup" aria-label="Script">
+          <label><input type="radio" name="script" value="hira"><span>Hiragana</span></label>
+          <label><input type="radio" name="script" value="kata"><span>Katakana</span></label>
+          <label><input type="radio" name="script" value="both" checked><span>Both</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Vocabulary level</legend>
+        <div class="segmented" role="radiogroup" aria-label="Vocabulary level">
+          <label><input type="radio" name="level" value="core"><span>Basics</span></label>
+          <label><input type="radio" name="level" value="5"><span>N5</span></label>
+          <label><input type="radio" name="level" value="4"><span>N4</span></label>
+          <label><input type="radio" name="level" value="3"><span>N3</span></label>
+          <label><input type="radio" name="level" value="2" checked><span>N2</span></label>
+        </div>
+        <p class="sub" style="font-size:.8rem">Each level includes the easier ones before it.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Include</legend>
+        <div class="options">
+          <label class="option" for="optDakuten">
+            <span class="t"><b>Dakuten &amp; handakuten</b><small>Words with <span class="kana">が ざ だ ば ぱ</span></small></span>
+            <span class="switch"><input type="checkbox" id="optDakuten" checked><i></i></span>
+          </label>
+          <label class="option" for="optSmall">
+            <span class="t"><b>Small kana &amp; long vowels</b><small>Words with <span class="kana">きゃ っ ー ファ</span></small></span>
+            <span class="switch"><input type="checkbox" id="optSmall" checked><i></i></span>
+          </label>
+          <label class="option" for="optMeaning">
+            <span class="t"><b>Show kanji &amp; meaning</b><small>A small hint under each word</small></span>
+            <span class="switch"><input type="checkbox" id="optMeaning"><i></i></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Words per session</legend>
+        <div class="segmented" role="radiogroup" aria-label="Words per session">
+          <label><input type="radio" name="count" value="5"><span>5</span></label>
+          <label><input type="radio" name="count" value="10" checked><span>10</span></label>
+          <label><input type="radio" name="count" value="20"><span>20</span></label>
+          <label><input type="radio" name="count" value="30"><span>30</span></label>
+          <label><input type="radio" name="count" value="50"><span>50</span></label>
+        </div>
+      </fieldset>
+
+      <div class="review-box" id="review-box">
+        <p><span class="big" id="review-title"></span><br><span class="sub" id="review-sub"></span></p>
+        <button type="button" class="link" id="reset-btn" hidden>Reset progress</button>
+      </div>
+
+      <div class="stack" style="gap:10px">
+        <button type="submit" class="btn block" id="start-btn">Start</button>
+        <p class="pool" id="pool-note"></p>
+      </div>
+    </form>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="view-practice" class="practice" hidden>
+    <div class="topbar">
+      <button type="button" class="link" id="end-btn">End session</button>
+      <span class="count" id="count">1 / 10</span>
+    </div>
+    <div class="bar" aria-hidden="true"><div id="bar-fill"></div></div>
+
+    <div class="stage">
+      <div class="word" id="word" lang="ja" aria-live="polite"></div>
+      <div class="meaning" id="meaning"></div>
+      <div class="romaji" id="romaji"></div>
+    </div>
+
+    <form class="answer" id="answer-form" autocomplete="off">
+      <div class="field" id="field">
+        <input type="text" id="answer" placeholder="Type the reading in romaji" enterkeyhint="go"
+               autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Reading in romaji">
+        <button type="submit" class="btn" id="submit-btn">Check</button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <div class="helper"><button type="button" class="link" id="hint-btn" hidden>Show answer</button></div>
+    </form>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="view-results" class="stack" hidden>
+    <div class="card">
+      <div class="score">
+        <span class="label" style="margin:0">Session complete</span>
+        <span class="num" id="score-num">0/0</span>
+        <span class="sub" id="score-sub"></span>
+      </div>
+      <div class="stats">
+        <div class="stat right"><b id="stat-right">0</b><span>Right first try</span></div>
+        <div class="stat wrong"><b id="stat-wrong">0</b><span>Needed retries</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="missed-card" hidden>
+      <div class="section-head"><h2>Added to review</h2><span class="sub" id="missed-note">Clear each with 5 clean sessions</span></div>
+      <ul class="list" id="missed-list"></ul>
+    </div>
+
+    <div class="card" id="cleared-card" hidden>
+      <div class="section-head"><h2>Cleared from review</h2></div>
+      <ul class="list" id="cleared-list"></ul>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn" id="again-btn">Practice again</button>
+      <button type="button" class="btn ghost" id="settings-btn">Settings</button>
+    </div>
+  </section>
+</div>
+
+<script>
+// ==LOGIC-START==
+// Built-in word list: "kana meaning", one per line.
+const HIRA_RAW = `
+あさ morning
+いえ house
+うみ sea
+えき station
+おとな adult
+かお face
+きく to listen
+くち mouth
+けさ this morning
+こえ voice
+さかな fish
+しろ white
+すし sushi
+せかい world
+そら sky
+たべる to eat
+ちかい near
+つくえ desk
+てがみ letter
+とり bird
+なつ summer
+にく meat
+ぬの cloth
+ねこ cat
+のむ to drink
+はな flower
+ひと person
+ふゆ winter
+へや room
+ほし star
+まち town
+みず water
+むし insect
+もり forest
+やま mountain
+ゆき snow
+よる night
+わたし I, me
+ほん book
+にほん Japan
+おんな woman
+あおい blue
+あかい red
+いぬ dog
+うた song
+おかし sweets
+かさ umbrella
+きもの kimono
+くるま car
+さくら cherry blossom
+すいか watermelon
+たまご egg
+つき moon
+はる spring
+あき autumn
+みち road
+うで arm
+あし leg, foot
+くすり medicine
+ことば word
+さむい cold
+あつい hot
+おいしい delicious
+たのしい fun
+おおきい big
+ちいさい small
+おじさん uncle
+おかあさん mother
+おにいさん older brother
+こうえん park
+くうこう airport
+せんせい teacher
+ふくろう owl
+たいよう sun
+えいが movie
+ありがとう thank you
+ともだち friend
+りんご apple
+かばん bag
+ごはん rice, meal
+だいがく university
+ぶどう grape
+ぎんこう bank
+げんき healthy
+くだもの fruit
+でんわ telephone
+ひこうき airplane
+べんきょう study
+ぼうし hat
+えんぴつ pencil
+さんぽ walk
+ぱん bread
+かぜ wind, cold
+はなび fireworks
+ばら rose
+ゆびわ ring
+かぎ key
+ひげ beard
+みどり green
+かがみ mirror
+さいご last
+あぶない dangerous
+ぞう elephant
+すずめ sparrow
+ごみ trash
+つづく to continue
+ざんねん unfortunate
+おばあさん grandmother
+おじいさん grandfather
+おべんとう lunch box
+がいこく foreign country
+おちゃ tea
+きょう today
+しゃしん photograph
+ちょうちょ butterfly
+びょういん hospital
+りょこう travel
+じゅぎょう class
+きょうしつ classroom
+しゅくだい homework
+ひゃく one hundred
+にんぎょう doll
+おもちゃ toy
+ぎゅうにゅう milk
+りょうり cooking
+しょくじ meal
+かいしゃ company
+ちゅうごく China
+きゃく guest
+にじゅう twenty
+ひょう chart
+ちゃいろ brown
+しゃかい society
+じしょ dictionary
+りゅう dragon
+とうきょう Tokyo
+じてんしゃ bicycle
+ゆうびんきょく post office
+でんしゃ train
+がっこう school
+ざっし magazine
+きって stamp
+ひっこし moving house
+おっと husband
+ちょっと a little
+いっしょ together
+にっき diary
+きっぷ ticket
+さっか writer
+せっけん soap
+まっすぐ straight
+あさって day after tomorrow
+ずっと all along
+きっさてん coffee shop
+ほっかいどう Hokkaido
+ねっこ root
+`;
+const KATA_RAW = `
+アメリカ America
+イタリア Italy
+エアコン air conditioner
+オレンジ orange
+カメラ camera
+キロ kilogram
+クラス class
+ケーキ cake
+コーヒー coffee
+サラダ salad
+シャツ shirt
+スキー skiing
+セーター sweater
+ソース sauce
+タクシー taxi
+テニス tennis
+ナイフ knife
+ニュース news
+ネクタイ necktie
+ノート notebook
+ハム ham
+ヒント hint
+フルーツ fruit
+ホテル hotel
+マスク mask
+ミルク milk
+メニュー menu
+モデル model
+ユニフォーム uniform
+ヨーロッパ Europe
+ラジオ radio
+リモコン remote control
+レモン lemon
+ロケット rocket
+ワイン wine
+ペン pen
+ピアノ piano
+ポスト mailbox
+プール swimming pool
+スマホ smartphone
+メール email
+ラーメン ramen
+カレー curry
+ココア cocoa
+ケチャップ ketchup
+ミュージック music
+アイスクリーム ice cream
+チーズ cheese
+ピザ pizza
+ビール beer
+バナナ banana
+ハンバーガー hamburger
+ゲーム game
+ギター guitar
+ドア door
+ベッド bed
+ダンス dance
+ボール ball
+ガス gas
+ゴルフ golf
+ジュース juice
+サッカー soccer
+コンピューター computer
+テレビ television
+デパート department store
+トイレ toilet
+パソコン personal computer
+ヘリコプター helicopter
+ソファー sofa
+カフェ café
+ファイル file
+フォーク fork
+パーティー party
+ウェブ web
+チェック check
+シェア share
+ティッシュ tissue
+アルバイト part-time job
+スーパー supermarket
+ホームページ website
+バス bus
+ドライブ drive
+キャンプ camping
+オムレツ omelette
+マンション apartment
+ケータイ mobile phone
+ライオン lion
+アニメ anime
+ステーキ steak
+コップ cup
+ズボン trousers
+クリスマス Christmas
+テーブル table
+カード card
+バイク motorbike
+ジャム jam
+チョコレート chocolate
+ポケット pocket
+アパート apartment
+タオル towel
+ミキサー mixer
+ピクニック picnic
+`;
+
+// JLPT lists. Format: "reading|kanji|meaning", or "reading|meaning" when there is no kanji form.
+// Levels are approximate (assembled from common study lists, not an official JLPT list).
+const N5_RAW = `
+いち|一|one
+に|二|two
+さん|三|three
+よん|四|four
+ご|五|five
+ろく|六|six
+なな|七|seven
+はち|八|eight
+きゅう|九|nine
+じゅう|十|ten
+みせ|店|shop
+あなた|貴方|you
+いま|今|now
+がくせい|学生|student
+かぞく|家族|family
+きのう|昨日|yesterday
+あした|明日|tomorrow
+まいにち|毎日|every day
+いつも|always
+まいあさ|毎朝|every morning
+ひる|昼|noon
+ゆうがた|夕方|evening
+あたらしい|新しい|new
+ふるい|古い|old
+ながい|長い|long
+みじかい|短い|short
+たかい|高い|tall, expensive
+やすい|安い|cheap
+ひろい|広い|wide
+せまい|狭い|narrow
+おもい|重い|heavy
+かるい|軽い|light
+はやい|早い|early, fast
+おそい|遅い|slow, late
+とおい|遠い|far
+いそがしい|忙しい|busy
+むずかしい|難しい|difficult
+やさしい|易しい|easy
+おもしろい|面白い|interesting
+つまらない|boring
+うれしい|嬉しい|happy
+たべもの|食べ物|food
+のみもの|飲み物|drink
+あるく|歩く|to walk
+はしる|走る|to run
+いく|行く|to go
+くる|来る|to come
+かえる|帰る|to return home
+みる|見る|to see
+はなす|話す|to speak
+よむ|読む|to read
+かく|書く|to write
+かう|買う|to buy
+うる|売る|to sell
+あう|会う|to meet
+ならう|習う|to learn
+おしえる|教える|to teach
+あげる|to give
+もらう|貰う|to receive
+つかう|使う|to use
+つくる|作る|to make
+おぼえる|覚える|to remember
+わすれる|忘れる|to forget
+はじまる|始まる|to begin
+おわる|終わる|to end
+あける|開ける|to open
+しめる|閉める|to close
+でんき|電気|electricity
+くつ|靴|shoes
+とけい|時計|clock, watch
+めがね|眼鏡|glasses
+しんぶん|新聞|newspaper
+ちず|地図|map
+にもつ|荷物|luggage
+びょうき|病気|illness
+いしゃ|医者|doctor
+かいもの|買い物|shopping
+しごと|仕事|work
+やすみ|休み|holiday
+しゅうまつ|週末|weekend
+らいしゅう|来週|next week
+せんしゅう|先週|last week
+ことし|今年|this year
+きょねん|去年|last year
+たんじょうび|誕生日|birthday
+あめ|雨|rain
+はれ|晴れ|clear weather
+くもり|曇り|cloudy
+かわ|川|river
+き|木|tree
+そと|外|outside
+なか|中|inside
+うえ|上|above
+した|下|below
+みぎ|右|right
+ひだり|左|left
+まえ|前|front
+うしろ|後ろ|behind
+となり|隣|next to
+ここ|here
+あそこ|over there
+だれ|誰|who
+なに|何|what
+いくら|how much
+ぜんぶ|全部|all
+すこし|少し|a little
+たくさん|many
+`;
+const N4_RAW = `
+あんしん|安心|peace of mind
+いけん|意見|opinion
+いそぐ|急ぐ|to hurry
+いなか|田舎|countryside
+うけつけ|受付|reception desk
+うごく|動く|to move
+うんてん|運転|driving
+えんりょ|遠慮|restraint
+おいわい|お祝い|celebration
+おくれる|遅れる|to be late
+おこる|怒る|to get angry
+おとす|落とす|to drop
+おどる|踊る|to dance
+おもいだす|思い出す|to recall
+かいぎ|会議|meeting
+かいだん|階段|stairs
+かならず|必ず|without fail
+かんがえる|考える|to think
+きがえる|着替える|to change clothes
+きせつ|季節|season
+きびしい|厳しい|strict
+きもち|気持ち|feeling
+くらべる|比べる|to compare
+けいかく|計画|plan
+けいけん|経験|experience
+けしき|景色|scenery
+けっこん|結婚|marriage
+こまる|困る|to be troubled
+さそう|誘う|to invite
+さびしい|寂しい|lonely
+しっぱい|失敗|failure
+しらせる|知らせる|to notify
+しんぱい|心配|worry
+じゅんび|準備|preparation
+すすむ|進む|to advance
+そだてる|育てる|to raise
+そつぎょう|卒業|graduation
+たいせつ|大切|important
+だんだん|gradually
+ちゅうい|注意|caution
+つごう|都合|convenience
+つたえる|伝える|to convey
+とどける|届ける|to deliver
+ならべる|並べる|to line up
+にぎやか|賑やか|lively
+ぬすむ|盗む|to steal
+ねだん|値段|price
+のぼる|登る|to climb
+はこぶ|運ぶ|to carry
+はずかしい|恥ずかしい|embarrassing
+ふくざつ|複雑|complicated
+ふべん|不便|inconvenient
+べんり|便利|convenient
+ほうこく|報告|report
+ほしい|欲しい|to want
+まなぶ|学ぶ|to learn
+まにあう|間に合う|to be in time
+みつける|見つける|to find
+むかえる|迎える|to welcome
+もうしこむ|申し込む|to apply
+やくそく|約束|promise
+ゆしゅつ|輸出|export
+ゆにゅう|輸入|import
+ようい|用意|preparation
+ようじ|用事|errand
+よやく|予約|reservation
+よろこぶ|喜ぶ|to be pleased
+りよう|利用|use
+れんらく|連絡|contact
+わかれる|別れる|to part
+わらう|笑う|to laugh
+えらぶ|選ぶ|to choose
+おくる|送る|to send
+かざる|飾る|to decorate
+きれい|綺麗|pretty, clean
+しずか|静か|quiet
+じゆう|自由|freedom
+すてき|素敵|lovely
+だいじょうぶ|大丈夫|all right
+とくに|特に|especially
+ほんとう|本当|truth
+うそ|嘘|lie
+やっと|at last
+もうすぐ|soon
+ずいぶん|随分|quite
+ちょうど|丁度|exactly
+`;
+const N3_RAW = `
+あいず|合図|signal
+あきらめる|諦める|to give up
+あたえる|与える|to give
+あつかう|扱う|to handle
+あつまる|集まる|to gather
+あやまる|謝る|to apologize
+いじょう|異常|abnormal
+いどう|移動|movement
+うながす|促す|to urge
+うたがう|疑う|to doubt
+うつくしい|美しい|beautiful
+うらやましい|羨ましい|enviable
+えがお|笑顔|smile
+えんき|延期|postponement
+おうえん|応援|support, cheering
+おおぜい|大勢|a crowd
+おくりもの|贈り物|gift
+おこなう|行う|to carry out
+おさえる|押さえる|to hold down
+おしゃれ|お洒落|stylish
+おそれる|恐れる|to fear
+おどろく|驚く|to be surprised
+かくにん|確認|confirmation
+かたづける|片付ける|to tidy up
+かんしゃ|感謝|gratitude
+かんたん|簡単|simple
+きかい|機会|opportunity
+きたい|期待|expectation
+きぼう|希望|hope
+きょうりょく|協力|cooperation
+きんちょう|緊張|nervousness
+くふう|工夫|ingenuity
+けいざい|経済|economy
+けつろん|結論|conclusion
+げんいん|原因|cause
+こうかん|交換|exchange
+こうつう|交通|traffic
+ことわる|断る|to refuse
+さがす|探す|to search
+さんせい|賛成|agreement
+しあわせ|幸せ|happiness
+しかる|叱る|to scold
+しつもん|質問|question
+しゅうかん|習慣|habit
+しゅうり|修理|repair
+しょうかい|紹介|introduction
+しょうらい|将来|future
+しんじる|信じる|to believe
+すすめる|勧める|to recommend
+せいかく|性格|personality
+せつめい|説明|explanation
+せわ|世話|care, looking after
+そうだん|相談|consultation
+そんけい|尊敬|respect
+たしか|確か|certain
+たすける|助ける|to help
+ためす|試す|to try out
+ちいき|地域|region
+ちがい|違い|difference
+つながる|繋がる|to connect
+つよい|強い|strong
+できごと|出来事|event
+てつだう|手伝う|to help
+とうちゃく|到着|arrival
+とくべつ|特別|special
+どりょく|努力|effort
+なやむ|悩む|to worry
+ねっしん|熱心|enthusiastic
+のこる|残る|to remain
+はいる|入る|to enter
+はげしい|激しい|intense
+はんたい|反対|opposition
+ひじょうに|非常に|extremely
+ひつよう|必要|necessary
+ふあん|不安|anxiety
+ふくむ|含む|to include
+ぶんか|文化|culture
+べつ|別|different
+ほうほう|方法|method
+ほめる|褒める|to praise
+まじめ|真面目|serious
+まもる|守る|to protect
+まよう|迷う|to be lost
+めいわく|迷惑|nuisance
+もくてき|目的|purpose
+やくわり|役割|role
+やめる|辞める|to quit
+ゆうめい|有名|famous
+ゆだん|油断|carelessness
+ようす|様子|state, appearance
+よそう|予想|prediction
+りょうほう|両方|both
+れいぎ|礼儀|manners
+わかい|若い|young
+わりあい|割合|ratio
+ひきうける|引き受ける|to take on
+ふえる|増える|to increase
+へる|減る|to decrease
+かわる|変わる|to change
+みとめる|認める|to admit
+おいかける|追いかける|to chase
+ぬれる|濡れる|to get wet
+さわぐ|騒ぐ|to make noise
+ねむい|眠い|sleepy
+くやしい|悔しい|frustrating
+ずるい|狡い|sly
+スケジュール|schedule
+レポート|report
+プレゼント|present
+コンビニ|convenience store
+エネルギー|energy
+ストレス|stress
+ルール|rule
+チャンス|chance
+サービス|service
+テーマ|theme
+ミス|mistake
+レベル|level
+ケース|case
+コース|course
+ゴール|goal
+スピード|speed
+スポーツ|sports
+ビジネス|business
+プラン|plan
+ポイント|point
+アイデア|idea
+コピー|copy
+タイトル|title
+チケット|ticket
+データ|data
+`;
+const N2_RAW = `
+あいまい|曖昧|vague
+あくしゅ|握手|handshake
+あざやか|鮮やか|vivid
+あじわう|味わう|to taste
+あつかましい|厚かましい|shameless
+あふれる|溢れる|to overflow
+あやしい|怪しい|suspicious
+あわてる|慌てる|to panic
+いかり|怒り|anger
+いきいき|生き生き|lively
+いたみ|痛み|pain
+いやがる|嫌がる|to dislike
+いわう|祝う|to celebrate
+うかがう|伺う|to visit (humble)
+うっかり|carelessly
+うったえる|訴える|to appeal
+おぎなう|補う|to supplement
+おそらく|恐らく|probably
+おだやか|穏やか|calm
+おとろえる|衰える|to decline
+おびえる|怯える|to be frightened
+おろか|愚か|foolish
+かいけつ|解決|solution
+かいぜん|改善|improvement
+かくご|覚悟|resolve
+かくじつ|確実|certain
+かこむ|囲む|to surround
+かたよる|偏る|to be biased
+かつやく|活躍|active role
+かんげい|歓迎|welcome
+かんしん|感心|admiration
+かんぺき|完璧|perfect
+がまん|我慢|patience
+きちょう|貴重|precious
+きょうみ|興味|interest
+きんべん|勤勉|diligent
+くちびる|唇|lip
+くわしい|詳しい|detailed
+けいかい|警戒|vigilance
+けんきゅう|研究|research
+けんとう|検討|consideration
+こうけん|貢献|contribution
+こうりょ|考慮|consideration
+こころざす|志す|to aspire
+ことなる|異なる|to differ
+こばむ|拒む|to refuse
+さいのう|才能|talent
+さからう|逆らう|to defy
+さける|避ける|to avoid
+さだめる|定める|to determine
+さまたげる|妨げる|to hinder
+しげき|刺激|stimulus
+しめす|示す|to show
+しゃざい|謝罪|apology
+しゅうちゅう|集中|concentration
+じゅうよう|重要|important
+じょうほう|情報|information
+しんぼう|辛抱|perseverance
+すみやか|速やか|prompt
+せきにん|責任|responsibility
+せっきょくてき|積極的|proactive
+ぜいたく|贅沢|luxury
+そうぞう|想像|imagination
+そなえる|備える|to prepare
+そんがい|損害|damage
+たえる|耐える|to endure
+たくわえる|蓄える|to store up
+ただちに|直ちに|immediately
+たよる|頼る|to rely on
+ちょうせん|挑戦|challenge
+ちんもく|沈黙|silence
+つつむ|包む|to wrap
+つとめる|努める|to strive
+つねに|常に|always
+てきせつ|適切|appropriate
+てごろ|手頃|reasonable
+とうとう|finally
+とまどう|戸惑う|to be bewildered
+ながめる|眺める|to gaze
+なげく|嘆く|to lament
+にぶい|鈍い|dull
+ぬく|抜く|to pull out
+ねばる|粘る|to persevere
+のぞむ|望む|to hope
+はいりょ|配慮|consideration
+はげます|励ます|to encourage
+はずす|外す|to remove
+はっけん|発見|discovery
+はんだん|判断|judgment
+ひかえる|控える|to refrain
+ひきょう|卑怯|cowardly
+ひんしつ|品質|quality
+ふくしゅう|復習|review
+ふくそう|服装|attire
+ふんいき|雰囲気|atmosphere
+へいわ|平和|peace
+ほうふ|豊富|abundant
+ほこり|誇り|pride
+まかせる|任せる|to entrust
+まぎらわしい|紛らわしい|confusing
+まねく|招く|to invite
+みちびく|導く|to lead
+むだ|無駄|waste
+めずらしい|珍しい|rare
+もうける|設ける|to establish
+もたらす|to bring about
+やとう|雇う|to employ
+ゆたか|豊か|rich, abundant
+ようやく|漸く|finally
+よゆう|余裕|leeway
+りえき|利益|profit
+りくつ|理屈|reasoning
+れいぞうこ|冷蔵庫|refrigerator
+れんしゅう|練習|practice
+ろうか|廊下|corridor
+わずか|僅か|slight
+わりと|割と|relatively
+マナー|manners
+ブランド|brand
+メッセージ|message
+リサイクル|recycling
+ボランティア|volunteer
+アンケート|survey
+イメージ|image
+コミュニケーション|communication
+スタイル|style
+パターン|pattern
+ロビー|lobby
+インターネット|internet
+カーテン|curtain
+ガソリン|gasoline
+シーズン|season
+スイッチ|switch
+ストーリー|story
+マスコミ|mass media
+ユーモア|humor
+ラッシュ|rush hour
+リーダー|leader
+アドバイス|advice
+エレベーター|elevator
+エスカレーター|escalator
+カロリー|calorie
+キャンセル|cancel
+クレジットカード|credit card
+ジャンル|genre
+スケート|skating
+ダイエット|diet
+ドライバー|driver
+ニーズ|needs
+ノック|knock
+パスポート|passport
+バランス|balance
+ヒーター|heater
+プリント|printout
+ベテラン|veteran
+マイナス|minus
+プラス|plus
+メーカー|manufacturer
+モノレール|monorail
+ラベル|label
+レンタル|rental
+ワンピース|dress
+ファッション|fashion
+フィルム|film
+`;
+
+const BASE = {
+  'あ':['a'],'い':['i'],'う':['u'],'え':['e'],'お':['o'],
+  'か':['ka'],'き':['ki'],'く':['ku'],'け':['ke'],'こ':['ko'],
+  'さ':['sa'],'し':['shi','si'],'す':['su'],'せ':['se'],'そ':['so'],
+  'た':['ta'],'ち':['chi','ti'],'つ':['tsu','tu'],'て':['te'],'と':['to'],
+  'な':['na'],'に':['ni'],'ぬ':['nu'],'ね':['ne'],'の':['no'],
+  'は':['ha'],'ひ':['hi'],'ふ':['fu','hu'],'へ':['he'],'ほ':['ho'],
+  'ま':['ma'],'み':['mi'],'む':['mu'],'め':['me'],'も':['mo'],
+  'や':['ya'],'ゆ':['yu'],'よ':['yo'],
+  'ら':['ra'],'り':['ri'],'る':['ru'],'れ':['re'],'ろ':['ro'],
+  'わ':['wa'],'を':['wo','o'],'ん':['n','nn',"n'"],
+  'が':['ga'],'ぎ':['gi'],'ぐ':['gu'],'げ':['ge'],'ご':['go'],
+  'ざ':['za'],'じ':['ji','zi'],'ず':['zu'],'ぜ':['ze'],'ぞ':['zo'],
+  'だ':['da'],'ぢ':['ji','di'],'づ':['zu','du'],'で':['de'],'ど':['do'],
+  'ば':['ba'],'び':['bi'],'ぶ':['bu'],'べ':['be'],'ぼ':['bo'],
+  'ぱ':['pa'],'ぴ':['pi'],'ぷ':['pu'],'ぺ':['pe'],'ぽ':['po']
+};
+const YOON_BASES = ['き','ぎ','し','じ','ち','ぢ','に','ひ','び','ぴ','み','り'];
+const YV = { 'ゃ':'a', 'ゅ':'u', 'ょ':'o' };
+const SMALLV = {
+  'う': { 'ぃ':['wi'], 'ぇ':['we'], 'ぉ':['wo'] },
+  'ふ': { 'ぁ':['fa'], 'ぃ':['fi'], 'ぇ':['fe'], 'ぉ':['fo'] },
+  'て': { 'ぃ':['ti','thi'] },
+  'で': { 'ぃ':['di','dhi'] },
+  'ち': { 'ぇ':['che','tye'] },
+  'し': { 'ぇ':['she','sye'] },
+  'じ': { 'ぇ':['je','jye','zye'] }
+};
+
+function toHira(c) {
+  const code = c.charCodeAt(0);
+  return (code >= 0x30A1 && code <= 0x30F6) ? String.fromCharCode(code - 0x60) : c;
+}
+function yoon(vs, v) {
+  const out = new Set();
+  for (const b of vs) {
+    const stem = b.slice(0, -1);
+    if (['sh', 'ch', 'j'].includes(stem)) { out.add(stem + v); out.add(stem + 'y' + v); }
+    else out.add(stem + 'y' + v);
+  }
+  return [...out];
+}
+
+// Split a word into typeable units. Each unit: { text, variants[] } where variants are accepted romaji spellings.
+function segment(word) {
+  const chars = [...word];
+  const segs = [];
+  const mora = (i) => {
+    const c = chars[i];
+    if (c === undefined) throw new Error('unexpected end in ' + word);
+    const h = toHira(c);
+    const nx = chars[i + 1];
+    const nh = nx ? toHira(nx) : '';
+    if (YV[nh] && YOON_BASES.includes(h)) return { text: c + nx, variants: yoon(BASE[h], YV[nh]), len: 2 };
+    if (SMALLV[h] && SMALLV[h][nh]) return { text: c + nx, variants: SMALLV[h][nh].slice(), len: 2 };
+    if (!BASE[h]) throw new Error('unknown kana ' + c + ' in ' + word);
+    return { text: c, variants: BASE[h].slice(), len: 1 };
+  };
+  let i = 0;
+  while (i < chars.length) {
+    const c = chars[i];
+    if (c === 'ー') {
+      const prev = segs[segs.length - 1];
+      if (!prev) throw new Error('leading long mark in ' + word);
+      const v = prev.variants[0].slice(-1);
+      if (!'aiueo'.includes(v)) throw new Error('bad long mark in ' + word);
+      segs.push({ text: c, variants: [v, '-'] });
+      i++;
+      continue;
+    }
+    if (toHira(c) === 'っ') {
+      const m = mora(i + 1);
+      const vs = new Set();
+      for (const v of m.variants) {
+        if ('aiueon'.includes(v[0])) throw new Error('bad sokuon in ' + word);
+        vs.add(v[0] + v);
+        if (v.startsWith('ch')) vs.add('t' + v);
+      }
+      segs.push({ text: c + m.text, variants: [...vs] });
+      i += 1 + m.len;
+      continue;
+    }
+    const m = mora(i);
+    segs.push({ text: m.text, variants: m.variants });
+    i += m.len;
+  }
+  return segs;
+}
+
+function norm(s) {
+  return s.toLowerCase().replace(/[\s　]+/g, '').replace(/[’‘`]/g, "'").replace(/[ー－—–]/g, '-');
+}
+
+function matches(segs, input) {
+  const s = norm(input);
+  const memo = new Map();
+  const go = (si, p) => {
+    if (si === segs.length) return p === s.length;
+    const k = si * 1000 + p;
+    if (memo.has(k)) return memo.get(k);
+    let ok = false;
+    for (const v of segs[si].variants) {
+      if (s.startsWith(v, p) && go(si + 1, p + v.length)) { ok = true; break; }
+    }
+    memo.set(k, ok);
+    return ok;
+  };
+  return go(0, 0);
+}
+
+// Per-unit status for a wrong answer: 'ok' | 'bad' | 'missing'
+function diagnose(segs, input) {
+  const s = norm(input), L = s.length, n = segs.length;
+  const st = new Array(n).fill('ok');
+  const at = (si, p) => segs[si].variants.filter(v => s.startsWith(v, p));
+  let p = 0;
+  for (let si = 0; si < n; si++) {
+    if (p >= L) { for (let j = si; j < n; j++) st[j] = 'missing'; p = L; break; }
+    const hits = at(si, p);
+    if (hits.length) {
+      let pick = hits[0];
+      if (si + 1 < n) { const better = hits.find(v => at(si + 1, p + v.length).length); if (better) pick = better; }
+      else { const exact = hits.find(v => p + v.length === L); if (exact) pick = exact; }
+      p += pick.length;
+      continue;
+    }
+    st[si] = 'bad';
+    const l0 = segs[si].variants[0].length;
+    const cands = [l0, l0 - 1, l0 + 1, 1, 2, 0].filter((x, i, a) => x >= 0 && a.indexOf(x) === i && p + x <= L);
+    let take = null;
+    for (const x of cands) {
+      if (si === n - 1 ? p + x === L : at(si + 1, p + x).length) { take = x; break; }
+    }
+    if (take === null) take = Math.min(l0, L - p);
+    p += take;
+  }
+  if (p < L) st[n - 1] = 'bad';
+  return st;
+}
+
+function canonical(segs) { return segs.map(s => s.variants[0]).join(''); }
+
+function parseList(raw, level) {
+  return raw.trim().split('\n').map(line => {
+    const t = line.trim();
+    let kana, kanji = '', meaning;
+    if (t.includes('|')) {
+      const p = t.split('|');
+      if (p.length === 3) [kana, kanji, meaning] = p; else [kana, meaning] = p;
+    } else {
+      const i = t.indexOf(' ');
+      kana = t.slice(0, i); meaning = t.slice(i + 1);
+    }
+    return {
+      kana, kanji, meaning, level,
+      script: /[ァ-ヺ]/.test(kana) ? 'kata' : 'hira',
+      dakuten: /[゙゚]/.test(kana.normalize('NFD')),
+      small: /[ゃゅょっぁぃぅぇぉャュョッァィゥェォー]/.test(kana)
+    };
+  });
+}
+const WORDS = [].concat(
+  parseList(HIRA_RAW, 0), parseList(KATA_RAW, 0),
+  parseList(N5_RAW, 5), parseList(N4_RAW, 4), parseList(N3_RAW, 3), parseList(N2_RAW, 2)
+);
+// sel is 'core' or '5'..'2'; each level includes all easier ones (level 0 = basics, always included)
+function levelOk(w, sel) { return w.level === 0 || (sel !== 'core' && w.level >= +sel); }
+// ==LOGIC-END==
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const WORD_MAP = new Map(WORDS.map(w => [w.kana, w]));
+  const CLEAR_AT = 5;
+  const DATA_KEY = 'kana-drill:v1', SET_KEY = 'kana-drill:settings';
+  const DEFAULTS = { script: 'both', level: '2', dakuten: true, small: true, meaning: false, count: 10 };
+
+  // ---- storage (localStorage, with in-memory fallback) ----
+  let mem = null;
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(DATA_KEY);
+      if (raw) { const d = JSON.parse(raw); if (d && typeof d === 'object' && d.review) return d; }
+    } catch (e) {}
+    return mem || { review: {}, sessions: 0 };
+  }
+  function saveData() { mem = data; try { localStorage.setItem(DATA_KEY, JSON.stringify(data)); } catch (e) {} }
+  function loadSettings() {
+    try { const s = JSON.parse(localStorage.getItem(SET_KEY)); if (s) return Object.assign({}, DEFAULTS, s); } catch (e) {}
+    return Object.assign({}, DEFAULTS);
+  }
+  function saveSettings(s) { try { localStorage.setItem(SET_KEY, JSON.stringify(s)); } catch (e) {} }
+  let data = loadData();
+
+  // ---- views ----
+  const views = ['setup', 'practice', 'results'];
+  function show(name) {
+    views.forEach(v => { $('view-' + v).hidden = v !== name; });
+    window.scrollTo(0, 0);
+  }
+
+  // ---- setup ----
+  function readControls() {
+    return {
+      script: document.querySelector('input[name=script]:checked').value,
+      level: document.querySelector('input[name=level]:checked').value,
+      dakuten: $('optDakuten').checked,
+      small: $('optSmall').checked,
+      meaning: $('optMeaning').checked,
+      count: +document.querySelector('input[name=count]:checked').value
+    };
+  }
+  function applySettings(s) {
+    document.querySelector('input[name=script][value=' + s.script + ']').checked = true;
+    const lv = document.querySelector('input[name=level][value="' + s.level + '"]');
+    if (lv) lv.checked = true;
+    const c = document.querySelector('input[name=count][value="' + s.count + '"]');
+    if (c) c.checked = true;
+    $('optDakuten').checked = !!s.dakuten;
+    $('optSmall').checked = !!s.small;
+    $('optMeaning').checked = !!s.meaning;
+  }
+  function filterWords(s) {
+    return WORDS.filter(w => levelOk(w, s.level) && (s.script === 'both' || w.script === s.script) && (s.dakuten || !w.dakuten) && (s.small || !w.small));
+  }
+  function reviewKeys() { return Object.keys(data.review).filter(k => WORD_MAP.has(k)); }
+
+  function refreshSetup() {
+    const s = readControls();
+    const pool = filterWords(s);
+    const rv = reviewKeys();
+    const due = pool.filter(w => data.review[w.kana]).length;
+    $('review-title').textContent = rv.length ? rv.length + (rv.length === 1 ? ' word in review' : ' words in review') : 'Review list is empty';
+    $('review-sub').textContent = rv.length
+      ? (due ? due + ' fit these settings and will come back. ' : 'None fit these settings right now. ') + 'Each clears after ' + CLEAR_AT + ' sessions answered right.'
+      : 'Words you miss are saved here and return in later sessions.';
+    $('reset-btn').hidden = !(rv.length || data.sessions);
+    const n = Math.min(s.count, pool.length);
+    $('start-btn').disabled = pool.length === 0;
+    $('pool-note').textContent = pool.length === 0
+      ? 'No words match these settings. Turn an option back on.'
+      : pool.length + ' words match' + (pool.length < s.count ? ' · this session will have ' + n : '');
+  }
+
+  // ---- session ----
+  let S = null;
+  function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function startSession() {
+    const s = readControls();
+    saveSettings(s);
+    const pool = filterWords(s);
+    if (!pool.length) return;
+    const n = Math.min(s.count, pool.length);
+    const rev = shuffle(pool.filter(w => data.review[w.kana])).slice(0, Math.ceil(n / 2));
+    const taken = new Set(rev.map(w => w.kana));
+    const fresh = shuffle(pool.filter(w => !taken.has(w.kana))).slice(0, n - rev.length);
+    const words = shuffle(rev.concat(fresh)).map(w => Object.assign({}, w, { segs: segment(w.kana), review: !!data.review[w.kana] }));
+    S = { words, i: 0, results: [], cleared: [], settings: s, cur: null, done: false };
+    show('practice');
+    showWord();
+  }
+
+  const wordEl = $('word'), input = $('answer'), field = $('field'), msg = $('msg'), romajiEl = $('romaji');
+  function renderWord(w, statuses, cls) {
+    wordEl.textContent = '';
+    wordEl.style.setProperty('--n', [...w.kana].length);
+    w.segs.forEach((seg, i) => {
+      const sp = document.createElement('span');
+      sp.className = 'seg' + (cls ? ' ' + cls : (statuses && statuses[i] !== 'ok' ? ' ' + statuses[i] : ''));
+      sp.textContent = seg.text;
+      wordEl.appendChild(sp);
+    });
+    wordEl.setAttribute('aria-label', w.kana);
+  }
+  function setProgress(done) {
+    $('bar-fill').style.width = (done / S.words.length * 100) + '%';
+  }
+  function showWord() {
+    const w = S.words[S.i];
+    S.cur = { w, attempts: 0, wrong: false, locked: false };
+    $('count').textContent = (S.i + 1) + ' / ' + S.words.length;
+    setProgress(S.i);
+    renderWord(w, null);
+    $('meaning').textContent = S.settings.meaning ? (w.kanji ? w.kanji + ' · ' : '') + w.meaning : '';
+    romajiEl.textContent = '';
+    romajiEl.className = 'romaji';
+    msg.textContent = ''; msg.className = 'msg';
+    field.className = 'field';
+    $('hint-btn').hidden = true;
+    input.readOnly = false;
+    input.value = '';
+    input.focus();
+  }
+  function recordMiss(word) {
+    const r = data.review[word] || (data.review[word] = { right: 0, missed: 0 });
+    r.missed++;
+    r.last = Date.now();
+    saveData();
+  }
+  function recordRight(word) {
+    const r = data.review[word];
+    if (!r) return false;
+    r.right++;
+    r.last = Date.now();
+    let cleared = false;
+    if (r.right >= CLEAR_AT) { delete data.review[word]; cleared = true; }
+    saveData();
+    return cleared;
+  }
+  function onSubmit(e) {
+    e.preventDefault();
+    const c = S && S.cur;
+    if (!c || c.locked || S.done) return;
+    const val = input.value;
+    if (!norm(val)) { input.focus(); return; }
+    if (matches(c.w.segs, val)) return succeed(c);
+    fail(c, val);
+  }
+  function fail(c, val) {
+    c.attempts++;
+    if (!c.wrong) { c.wrong = true; recordMiss(c.w.kana); }
+    renderWord(c.w, diagnose(c.w.segs, val));
+    msg.textContent = 'Try again';
+    msg.className = 'msg bad';
+    field.className = 'field err';
+    void field.offsetWidth;
+    field.classList.add('shake');
+    if (c.attempts >= 2) $('hint-btn').hidden = false;
+    input.focus();
+    input.select();
+  }
+  function succeed(c) {
+    c.locked = true;
+    input.readOnly = true;
+    renderWord(c.w, null, 'good');
+    romajiEl.textContent = canonical(c.w.segs);
+    romajiEl.className = 'romaji good';
+    msg.textContent = 'Correct'; msg.className = 'msg good';
+    field.className = 'field ok';
+    $('hint-btn').hidden = true;
+    S.results.push({ word: c.w, correct: !c.wrong, attempts: c.attempts + 1 });
+    if (!c.wrong && recordRight(c.w.kana)) S.cleared.push(c.w);
+    setProgress(S.i + 1);
+    const token = S;
+    setTimeout(() => {
+      if (S !== token || S.done) return;
+      S.i++;
+      if (S.i >= S.words.length) finish(); else showWord();
+    }, 700);
+  }
+  function revealAnswer() {
+    const c = S.cur; if (!c || c.locked) return;
+    romajiEl.textContent = canonical(c.w.segs);
+    romajiEl.className = 'romaji';
+    input.focus();
+  }
+
+  // ---- results ----
+  function listItem(w, badgeText, good) {
+    const li = document.createElement('li');
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = w.kana;
+    const r = document.createElement('span'); r.className = 'r';
+    const b = document.createElement('b'); b.textContent = canonical(w.segs || segment(w.kana));
+    r.appendChild(b); r.appendChild(document.createTextNode(' · ' + (w.kanji ? w.kanji + ' · ' : '') + w.meaning));
+    const bd = document.createElement('span'); bd.className = 'badge' + (good ? ' good' : ''); bd.textContent = badgeText;
+    li.append(k, r, bd);
+    return li;
+  }
+  function finish() {
+    if (!S || S.done) return;
+    S.done = true;
+    data.sessions = (data.sessions || 0) + 1;
+    saveData();
+    const total = S.results.length;
+    const right = S.results.filter(r => r.correct).length;
+    const wrong = total - right;
+    $('score-num').textContent = right + '/' + total;
+    $('score-sub').textContent = total ? Math.round(right / total * 100) + '% right on the first try' : '';
+    $('stat-right').textContent = right;
+    $('stat-wrong').textContent = wrong;
+    const ml = $('missed-list'); ml.textContent = '';
+    S.results.filter(r => !r.correct).forEach(r => {
+      const prog = data.review[r.word.kana];
+      ml.appendChild(listItem(r.word, (prog ? prog.right : 0) + '/' + CLEAR_AT));
+    });
+    $('missed-card').hidden = wrong === 0;
+    const cl = $('cleared-list'); cl.textContent = '';
+    S.cleared.forEach(w => cl.appendChild(listItem(w, 'Cleared', true)));
+    $('cleared-card').hidden = S.cleared.length === 0;
+    show('results');
+  }
+  function endSession() {
+    if (!S) return;
+    if (S.results.length) finish();
+    else { S.done = true; goSetup(); }
+  }
+  function goSetup() { refreshSetup(); show('setup'); }
+
+  // ---- reset (two-step, no confirm() dialogs) ----
+  let resetTimer = null;
+  function onReset() {
+    const btn = $('reset-btn');
+    if (btn.dataset.armed) {
+      data = { review: {}, sessions: 0 };
+      saveData();
+      delete btn.dataset.armed; btn.textContent = 'Reset progress';
+      clearTimeout(resetTimer);
+      refreshSetup();
+      return;
+    }
+    btn.dataset.armed = '1';
+    btn.textContent = 'Tap again to erase review list';
+    resetTimer = setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'Reset progress'; }, 3500);
+  }
+
+  // ---- wire up ----
+  applySettings(loadSettings());
+  refreshSetup();
+  $('setup-form').addEventListener('change', () => { saveSettings(readControls()); refreshSetup(); });
+  $('setup-form').addEventListener('submit', (e) => { e.preventDefault(); startSession(); });
+  $('answer-form').addEventListener('submit', onSubmit);
+  field.addEventListener('animationend', () => field.classList.remove('shake'));
+  $('hint-btn').addEventListener('click', revealAnswer);
+  $('end-btn').addEventListener('click', endSession);
+  $('again-btn').addEventListener('click', startSession);
+  $('settings-btn').addEventListener('click', goSetup);
+  $('reset-btn').addEventListener('click', onReset);
+})();
+</script>
+
+</body></html>
