@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Kana Drill</title>
+<title>Kana & Vocab Drill</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
@@ -169,34 +169,68 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .card { padding: 16px; }
   .btn { padding-inline: 16px; }
 }
+
+
+[hidden] { display: none !important; }
+/* vocab-specific */
+.stage { gap: 10px; }
+.word { font-size: clamp(2.5rem, calc(min(84vw, 480px) / var(--n)), 6rem); }
+.word.ro { font-family: var(--font-ui); font-weight: 600; letter-spacing: -0.01em; }
+.word-sub { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; }
+.word-sub .jp { font-family: var(--font-kana); font-size: 1.5rem; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.word-sub .ro { font-size: 1.1rem; font-weight: 500; color: var(--muted); letter-spacing: .02em; overflow-wrap: anywhere; }
+.reveal { min-height: 1.6em; font-size: 1.25rem; font-weight: 600; color: var(--muted); text-wrap: balance; }
+.reveal.good { color: var(--good); }
+.option .t .kana { font-family: var(--font-kana); }
+.list .k { max-width: 7em; }
+.hint-line { color: var(--muted); font-size: .8rem; text-align: center; }
+kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); }
+@media (hover: none) { .kbd-hint { display: none; } }
+
+
+/* mode tabs + header options line */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.tab { appearance: none; border: 0; background: transparent; border-radius: 10px; padding: 10px 12px; font-weight: 600; color: var(--muted); display: flex; align-items: baseline; justify-content: center; gap: 8px; min-width: 0; transition: background .12s, color .12s; }
+.tab .jp { font-family: var(--font-kana); font-weight: 500; font-size: .85rem; opacity: .85; }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.tab:not([aria-selected="true"]):not(:disabled):hover { background: var(--bg); color: var(--ink); }
+.tab:disabled { opacity: .45; cursor: not-allowed; }
+.brand-opts { color: var(--muted); font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
 </style>
 
 <div class="app">
+  <nav class="tabs" role="tablist" aria-label="Drill mode">
+    <button type="button" class="tab" role="tab" id="tab-kana" data-mode="kana" aria-selected="true" aria-controls="view-setup-kana" tabindex="0">Kana <span class="jp">かな</span></button>
+    <button type="button" class="tab" role="tab" id="tab-vocab" data-mode="vocab" aria-selected="false" aria-controls="view-setup-vocab" tabindex="-1">Vocab <span class="jp">単語</span></button>
+  </nav>
+
   <header class="brand">
-    <span class="jp">ひらがな · カタカナ</span>
-    <h1>Kana Drill</h1>
+    <span class="jp" id="brand-sub">ひらがな · カタカナ</span>
+    <h1 id="brand-title">Kana Drill</h1>
+    <p class="brand-opts" id="brand-opts" hidden></p>
   </header>
 
-  <!-- SETUP -->
-  <section id="view-setup" class="card">
-    <form id="setup-form" class="stack" autocomplete="off">
+  <!-- SETUP: KANA -->
+  <section id="view-setup-kana" class="card" role="tabpanel" aria-labelledby="tab-kana">
+    <form id="k-setup-form" class="stack" autocomplete="off">
       <fieldset>
         <legend>Script</legend>
         <div class="segmented" role="radiogroup" aria-label="Script">
-          <label><input type="radio" name="script" value="hira"><span>Hiragana</span></label>
-          <label><input type="radio" name="script" value="kata"><span>Katakana</span></label>
-          <label><input type="radio" name="script" value="both" checked><span>Both</span></label>
+          <label><input type="radio" name="k-script" value="hira"><span>Hiragana</span></label>
+          <label><input type="radio" name="k-script" value="kata"><span>Katakana</span></label>
+          <label><input type="radio" name="k-script" value="both" checked><span>Both</span></label>
         </div>
       </fieldset>
 
       <fieldset>
         <legend>Vocabulary level</legend>
         <div class="segmented" role="radiogroup" aria-label="Vocabulary level">
-          <label><input type="radio" name="level" value="core"><span>Basics</span></label>
-          <label><input type="radio" name="level" value="5"><span>N5</span></label>
-          <label><input type="radio" name="level" value="4"><span>N4</span></label>
-          <label><input type="radio" name="level" value="3"><span>N3</span></label>
-          <label><input type="radio" name="level" value="2" checked><span>N2</span></label>
+          <label><input type="radio" name="k-level" value="core"><span>Basics</span></label>
+          <label><input type="radio" name="k-level" value="5"><span>N5</span></label>
+          <label><input type="radio" name="k-level" value="4"><span>N4</span></label>
+          <label><input type="radio" name="k-level" value="3"><span>N3</span></label>
+          <label><input type="radio" name="k-level" value="2" checked><span>N2</span></label>
         </div>
         <p class="sub" style="font-size:.8rem">Each level includes the easier ones before it.</p>
       </fieldset>
@@ -204,17 +238,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <fieldset>
         <legend>Include</legend>
         <div class="options">
-          <label class="option" for="optDakuten">
+          <label class="option" for="k-optDakuten">
             <span class="t"><b>Dakuten &amp; handakuten</b><small>Words with <span class="kana">が ざ だ ば ぱ</span></small></span>
-            <span class="switch"><input type="checkbox" id="optDakuten" checked><i></i></span>
+            <span class="switch"><input type="checkbox" id="k-optDakuten" checked><i></i></span>
           </label>
-          <label class="option" for="optSmall">
+          <label class="option" for="k-optSmall">
             <span class="t"><b>Small kana &amp; long vowels</b><small>Words with <span class="kana">きゃ っ ー ファ</span></small></span>
-            <span class="switch"><input type="checkbox" id="optSmall" checked><i></i></span>
+            <span class="switch"><input type="checkbox" id="k-optSmall" checked><i></i></span>
           </label>
-          <label class="option" for="optMeaning">
+          <label class="option" for="k-optMeaning">
             <span class="t"><b>Show kanji &amp; meaning</b><small>A small hint under each word</small></span>
-            <span class="switch"><input type="checkbox" id="optMeaning"><i></i></span>
+            <span class="switch"><input type="checkbox" id="k-optMeaning"><i></i></span>
           </label>
         </div>
       </fieldset>
@@ -222,27 +256,83 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <fieldset>
         <legend>Words per session</legend>
         <div class="segmented" role="radiogroup" aria-label="Words per session">
-          <label><input type="radio" name="count" value="5"><span>5</span></label>
-          <label><input type="radio" name="count" value="10" checked><span>10</span></label>
-          <label><input type="radio" name="count" value="20"><span>20</span></label>
-          <label><input type="radio" name="count" value="30"><span>30</span></label>
-          <label><input type="radio" name="count" value="50"><span>50</span></label>
+          <label><input type="radio" name="k-count" value="5"><span>5</span></label>
+          <label><input type="radio" name="k-count" value="10" checked><span>10</span></label>
+          <label><input type="radio" name="k-count" value="20"><span>20</span></label>
+          <label><input type="radio" name="k-count" value="30"><span>30</span></label>
+          <label><input type="radio" name="k-count" value="50"><span>50</span></label>
         </div>
       </fieldset>
 
-      <div class="review-box" id="review-box">
-        <p><span class="big" id="review-title"></span><br><span class="sub" id="review-sub"></span></p>
-        <button type="button" class="link" id="reset-btn" hidden>Reset progress</button>
+      <div class="review-box">
+        <p><span class="big" id="k-review-title"></span><br><span class="sub" id="k-review-sub"></span></p>
+        <button type="button" class="link" id="k-reset-btn" hidden>Reset progress</button>
       </div>
 
       <div class="stack" style="gap:10px">
-        <button type="submit" class="btn block" id="start-btn">Start</button>
-        <p class="pool" id="pool-note"></p>
+        <button type="submit" class="btn block" id="k-start-btn">Start</button>
+        <p class="pool" id="k-pool-note"></p>
       </div>
     </form>
   </section>
 
-  <!-- PRACTICE -->
+  <!-- SETUP: VOCAB -->
+  <section id="view-setup-vocab" class="card" role="tabpanel" aria-labelledby="tab-vocab" hidden>
+    <form id="v-setup-form" class="stack" autocomplete="off">
+      <fieldset>
+        <legend>Vocabulary level</legend>
+        <div class="segmented" role="radiogroup" aria-label="Vocabulary level">
+          <label><input type="radio" name="v-level" value="core"><span>Basics</span></label>
+          <label><input type="radio" name="v-level" value="5"><span>N5</span></label>
+          <label><input type="radio" name="v-level" value="4"><span>N4</span></label>
+          <label><input type="radio" name="v-level" value="3"><span>N3</span></label>
+          <label><input type="radio" name="v-level" value="2" checked><span>N2</span></label>
+        </div>
+        <p class="sub" style="font-size:.8rem">Each level includes the easier ones before it.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Show on the card</legend>
+        <div class="options">
+          <label class="option" for="v-optKanji">
+            <span class="t"><b>Kanji</b><small>Words written <span class="kana">大切 · 勉強</span></small></span>
+            <span class="switch"><input type="checkbox" id="v-optKanji" checked><i></i></span>
+          </label>
+          <label class="option" for="v-optKana">
+            <span class="t"><b>Hiragana / Katakana</b><small>The reading <span class="kana">たいせつ · コーヒー</span></small></span>
+            <span class="switch"><input type="checkbox" id="v-optKana" checked><i></i></span>
+          </label>
+          <label class="option" for="v-optRomaji">
+            <span class="t"><b>Romaji</b><small>Latin letters <span class="kana">taisetsu</span></small></span>
+            <span class="switch"><input type="checkbox" id="v-optRomaji"><i></i></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Words per session</legend>
+        <div class="segmented" role="radiogroup" aria-label="Words per session">
+          <label><input type="radio" name="v-count" value="5"><span>5</span></label>
+          <label><input type="radio" name="v-count" value="10" checked><span>10</span></label>
+          <label><input type="radio" name="v-count" value="20"><span>20</span></label>
+          <label><input type="radio" name="v-count" value="30"><span>30</span></label>
+          <label><input type="radio" name="v-count" value="50"><span>50</span></label>
+        </div>
+      </fieldset>
+
+      <div class="review-box">
+        <p><span class="big" id="v-review-title"></span><br><span class="sub" id="v-review-sub"></span></p>
+        <button type="button" class="link" id="v-reset-btn" hidden>Reset progress</button>
+      </div>
+
+      <div class="stack" style="gap:10px">
+        <button type="submit" class="btn block" id="v-start-btn">Start</button>
+        <p class="pool" id="v-pool-note"></p>
+      </div>
+    </form>
+  </section>
+
+  <!-- PRACTICE (shared) -->
   <section id="view-practice" class="practice" hidden>
     <div class="topbar">
       <button type="button" class="link" id="end-btn">End session</button>
@@ -252,8 +342,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
     <div class="stage">
       <div class="word" id="word" lang="ja" aria-live="polite"></div>
+      <div class="word-sub" id="word-sub" lang="ja"></div>
       <div class="meaning" id="meaning"></div>
       <div class="romaji" id="romaji"></div>
+      <div class="reveal" id="reveal"></div>
     </div>
 
     <form class="answer" id="answer-form" autocomplete="off">
@@ -264,10 +356,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
       </div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
       <div class="helper"><button type="button" class="link" id="hint-btn" hidden>Show answer</button></div>
+      <p class="hint-line kbd-hint" id="enter-hint" hidden><kbd>Enter</kbd> to check · and again to skip the pause</p>
     </form>
   </section>
 
-  <!-- RESULTS -->
+  <!-- RESULTS (shared) -->
   <section id="view-results" class="stack" hidden>
     <div class="card">
       <div class="score">
@@ -282,8 +375,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
     </div>
 
     <div class="card" id="missed-card" hidden>
-      <div class="section-head"><h2>Added to review</h2><span class="sub" id="missed-note">Clear each with 5 clean sessions</span></div>
+      <div class="section-head"><h2>Added to review</h2><span class="sub">Clear each with 5 sessions right</span></div>
       <ul class="list" id="missed-list"></ul>
+    </div>
+
+    <div class="card" id="progress-card" hidden>
+      <div class="section-head"><h2>Review progress</h2><span class="sub">Sessions right so far</span></div>
+      <ul class="list" id="progress-list"></ul>
     </div>
 
     <div class="card" id="cleared-card" hidden>
@@ -299,7 +397,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 </div>
 
 <script>
-// ==LOGIC-START==
 // Built-in word list: "kana meaning", one per line.
 const HIRA_RAW = `
 あさ morning
@@ -1063,6 +1160,7 @@ const N2_RAW = `
 フィルム|film
 `;
 
+
 const BASE = {
   'あ':['a'],'い':['i'],'う':['u'],'え':['e'],'お':['o'],
   'か':['ka'],'き':['ki'],'く':['ku'],'け':['ke'],'こ':['ko'],
@@ -1224,112 +1322,76 @@ function parseList(raw, level) {
     };
   });
 }
-const WORDS = [].concat(
-  parseList(HIRA_RAW, 0), parseList(KATA_RAW, 0),
-  parseList(N5_RAW, 5), parseList(N4_RAW, 4), parseList(N3_RAW, 3), parseList(N2_RAW, 2)
-);
+
+// ---- answer checking ----
+// Lowercase, strip accents, drop "(notes)", ignore punctuation/spaces and a leading "to / a / an / the".
+function normAns(s) {
+  s = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  s = s.replace(/\([^)]*\)/g, ' ').replace(/['’\-]/g, '');
+  s = s.replace(/[^a-z0-9]+/g, ' ').trim();
+  s = s.replace(/^(to|a|an|the) (?=.)/, '');
+  return s.replace(/ /g, '');
+}
+// "tall, expensive" accepts "tall", "expensive" or the whole string.
+function buildAnswers(meaning) {
+  const set = new Set([normAns(meaning)]);
+  meaning.split(/[,;\/]/).forEach(p => { const n = normAns(p); if (n) set.add(n); });
+  return [...set];
+}
+function lev1(a, b) { // true when edit distance <= 1
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+}
+function isCorrect(w, input) {
+  const k = normAns(input);
+  if (!k) return false;
+  return w.answers.some(a => a === k || (a.length >= 8 && lev1(a, k))); // one typo allowed on long answers
+}
+
+
+// ==== shared word list ====
+const WORDS = [];
+const KANA_WORDS = [];
+(function buildWords() {
+  const seenIds = new Set(), seenKana = new Set();
+  [[HIRA_RAW, 0], [KATA_RAW, 0], [N5_RAW, 5], [N4_RAW, 4], [N3_RAW, 3], [N2_RAW, 2]].forEach(([raw, lv]) => {
+    parseList(raw, lv).forEach(w => {
+      w.id = w.kana + '|' + w.kanji;
+      if (seenIds.has(w.id)) return;
+      seenIds.add(w.id);
+      w.romaji = canonical(segment(w.kana));
+      w.answers = buildAnswers(w.meaning);
+      WORDS.push(w);
+      if (!seenKana.has(w.kana)) { seenKana.add(w.kana); KANA_WORDS.push(w); }
+    });
+  });
+})();
 // sel is 'core' or '5'..'2'; each level includes all easier ones (level 0 = basics, always included)
 function levelOk(w, sel) { return w.level === 0 || (sel !== 'core' && w.level >= +sel); }
-// ==LOGIC-END==
+function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + sel; }
 
 (function () {
   const $ = (id) => document.getElementById(id);
-  const WORD_MAP = new Map(WORDS.map(w => [w.kana, w]));
   const CLEAR_AT = 5;
-  const DATA_KEY = 'kana-drill:v1', SET_KEY = 'kana-drill:settings';
-  const DEFAULTS = { script: 'both', level: '2', dakuten: true, small: true, meaning: false, count: 10 };
+  const TAB_KEY = 'drill:tab';
 
-  // ---- storage (localStorage, with in-memory fallback) ----
-  let mem = null;
-  function loadData() {
-    try {
-      const raw = localStorage.getItem(DATA_KEY);
-      if (raw) { const d = JSON.parse(raw); if (d && typeof d === 'object' && d.review) return d; }
-    } catch (e) {}
-    return mem || { review: {}, sessions: 0 };
-  }
-  function saveData() { mem = data; try { localStorage.setItem(DATA_KEY, JSON.stringify(data)); } catch (e) {} }
-  function loadSettings() {
-    try { const s = JSON.parse(localStorage.getItem(SET_KEY)); if (s) return Object.assign({}, DEFAULTS, s); } catch (e) {}
-    return Object.assign({}, DEFAULTS);
-  }
-  function saveSettings(s) { try { localStorage.setItem(SET_KEY, JSON.stringify(s)); } catch (e) {} }
-  let data = loadData();
-
-  // ---- views ----
-  const views = ['setup', 'practice', 'results'];
-  function show(name) {
-    views.forEach(v => { $('view-' + v).hidden = v !== name; });
-    window.scrollTo(0, 0);
+  function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  const radio = (name) => document.querySelector('input[name="' + name + '"]:checked').value;
+  function setRadio(name, val) {
+    const el = document.querySelector('input[name="' + name + '"][value="' + val + '"]');
+    if (el) el.checked = true;
   }
 
-  // ---- setup ----
-  function readControls() {
-    return {
-      script: document.querySelector('input[name=script]:checked').value,
-      level: document.querySelector('input[name=level]:checked').value,
-      dakuten: $('optDakuten').checked,
-      small: $('optSmall').checked,
-      meaning: $('optMeaning').checked,
-      count: +document.querySelector('input[name=count]:checked').value
-    };
-  }
-  function applySettings(s) {
-    document.querySelector('input[name=script][value=' + s.script + ']').checked = true;
-    const lv = document.querySelector('input[name=level][value="' + s.level + '"]');
-    if (lv) lv.checked = true;
-    const c = document.querySelector('input[name=count][value="' + s.count + '"]');
-    if (c) c.checked = true;
-    $('optDakuten').checked = !!s.dakuten;
-    $('optSmall').checked = !!s.small;
-    $('optMeaning').checked = !!s.meaning;
-  }
-  function filterWords(s) {
-    return WORDS.filter(w => levelOk(w, s.level) && (s.script === 'both' || w.script === s.script) && (s.dakuten || !w.dakuten) && (s.small || !w.small));
-  }
-  function reviewKeys() { return Object.keys(data.review).filter(k => WORD_MAP.has(k)); }
+  // ---- practice elements (shared by both modes) ----
+  const wordEl = $('word'), subEl = $('word-sub'), meaningEl = $('meaning'), romajiEl = $('romaji'), revealEl = $('reveal');
+  const input = $('answer'), field = $('field'), msg = $('msg');
 
-  function refreshSetup() {
-    const s = readControls();
-    const pool = filterWords(s);
-    const rv = reviewKeys();
-    const due = pool.filter(w => data.review[w.kana]).length;
-    $('review-title').textContent = rv.length ? rv.length + (rv.length === 1 ? ' word in review' : ' words in review') : 'Review list is empty';
-    $('review-sub').textContent = rv.length
-      ? (due ? due + ' fit these settings and will come back. ' : 'None fit these settings right now. ') + 'Each clears after ' + CLEAR_AT + ' sessions answered right.'
-      : 'Words you miss are saved here and return in later sessions.';
-    $('reset-btn').hidden = !(rv.length || data.sessions);
-    const n = Math.min(s.count, pool.length);
-    $('start-btn').disabled = pool.length === 0;
-    $('pool-note').textContent = pool.length === 0
-      ? 'No words match these settings. Turn an option back on.'
-      : pool.length + ' words match' + (pool.length < s.count ? ' · this session will have ' + n : '');
-  }
-
-  // ---- session ----
-  let S = null;
-  function shuffle(a) {
-    a = a.slice();
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return a;
-  }
-  function startSession() {
-    const s = readControls();
-    saveSettings(s);
-    const pool = filterWords(s);
-    if (!pool.length) return;
-    const n = Math.min(s.count, pool.length);
-    const rev = shuffle(pool.filter(w => data.review[w.kana])).slice(0, Math.ceil(n / 2));
-    const taken = new Set(rev.map(w => w.kana));
-    const fresh = shuffle(pool.filter(w => !taken.has(w.kana))).slice(0, n - rev.length);
-    const words = shuffle(rev.concat(fresh)).map(w => Object.assign({}, w, { segs: segment(w.kana), review: !!data.review[w.kana] }));
-    S = { words, i: 0, results: [], cleared: [], settings: s, cur: null, done: false };
-    show('practice');
-    showWord();
-  }
-
-  const wordEl = $('word'), input = $('answer'), field = $('field'), msg = $('msg'), romajiEl = $('romaji');
-  function renderWord(w, statuses, cls) {
+  function renderSegs(w, statuses, cls) {
     wordEl.textContent = '';
     wordEl.style.setProperty('--n', [...w.kana].length);
     w.segs.forEach((seg, i) => {
@@ -1340,18 +1402,255 @@ function levelOk(w, sel) { return w.level === 0 || (sel !== 'core' && w.level >=
     });
     wordEl.setAttribute('aria-label', w.kana);
   }
-  function setProgress(done) {
-    $('bar-fill').style.width = (done / S.words.length * 100) + '%';
+
+  // ---- the two drills ----
+  const SCRIPT_JP = { hira: 'ひらがな', kata: 'カタカナ', both: 'ひらがな · カタカナ' };
+  const SCRIPT_TITLE = { hira: 'Hiragana Drill', kata: 'Katakana Drill', both: 'Kana Drill' };
+
+  const MODES = {
+    kana: {
+      key: 'kana', p: 'k-', dataKey: 'kana-drill:v1', setKey: 'kana-drill:settings',
+      defaults: { script: 'both', level: '2', dakuten: true, small: true, meaning: false, count: 10 },
+      all: KANA_WORDS,
+      idItem: (w) => w.kana,
+      idle: { sub: 'ひらがな · カタカナ', title: 'Kana Drill' },
+      placeholder: 'Type the reading in romaji', aria: 'Reading in romaji',
+      delay: 700, skipOnEnter: false,
+      read() {
+        return {
+          script: radio('k-script'), level: radio('k-level'),
+          dakuten: $('k-optDakuten').checked, small: $('k-optSmall').checked, meaning: $('k-optMeaning').checked,
+          count: +radio('k-count')
+        };
+      },
+      apply(s) {
+        setRadio('k-script', s.script); setRadio('k-level', s.level); setRadio('k-count', s.count);
+        $('k-optDakuten').checked = !!s.dakuten; $('k-optSmall').checked = !!s.small; $('k-optMeaning').checked = !!s.meaning;
+      },
+      filter(s) {
+        return KANA_WORDS.filter(w => levelOk(w, s.level) && (s.script === 'both' || w.script === s.script) && (s.dakuten || !w.dakuten) && (s.small || !w.small));
+      },
+      reviewPool(s, pool) { return pool.filter(w => this.data.review[this.idItem(w)]); },
+      prep(w) { return Object.assign({}, w, { segs: segment(w.kana) }); },
+      valid() { return true; },
+      status(s, pool, rvCount) {
+        const due = pool.filter(w => this.data.review[this.idItem(w)]).length;
+        return {
+          reviewSub: rvCount
+            ? (due ? due + ' fit these settings and will come back. ' : 'None fit these settings right now. ') + 'Each clears after ' + CLEAR_AT + ' sessions answered right.'
+            : 'Words you miss are saved here and return in later sessions.',
+          disabled: pool.length === 0,
+          note: pool.length === 0
+            ? 'No words match these settings. Turn an option back on.'
+            : pool.length + ' words match' + (pool.length < s.count ? ' · this session will have ' + Math.min(s.count, pool.length) : '')
+        };
+      },
+      brand(s, n) {
+        const opts = [levelLabel(s.level) + ' vocabulary', n + (n === 1 ? ' word' : ' words')];
+        if (!s.dakuten) opts.push('no dakuten');
+        if (!s.small) opts.push('no small kana');
+        if (s.meaning) opts.push('hints on');
+        return { sub: SCRIPT_JP[s.script], title: SCRIPT_TITLE[s.script], opts: opts.join(' · ') };
+      },
+      renderCard(w, s) {
+        wordEl.className = 'word'; wordEl.lang = 'ja';
+        subEl.textContent = '';
+        renderSegs(w, null);
+        meaningEl.textContent = s.meaning ? (w.kanji ? w.kanji + ' · ' : '') + w.meaning : '';
+      },
+      empty(val) { return !norm(val); },
+      check(c, val) { return matches(c.w.segs, val); },
+      onFail(c, val) { renderSegs(c.w, diagnose(c.w.segs, val)); },
+      onCorrect(c) {
+        renderSegs(c.w, null, 'good');
+        romajiEl.textContent = canonical(c.w.segs);
+        romajiEl.className = 'romaji good';
+      },
+      reveal(c) { romajiEl.textContent = canonical(c.w.segs); romajiEl.className = 'romaji'; },
+      listItem(w, badge, good) {
+        return makeItem(w.kana, canonical(w.segs || segment(w.kana)), ' · ' + (w.kanji ? w.kanji + ' · ' : '') + w.meaning, badge, good);
+      }
+    },
+
+    vocab: {
+      key: 'vocab', p: 'v-', dataKey: 'vocab-drill:v1', setKey: 'vocab-drill:settings',
+      defaults: { level: '2', kanji: true, kana: true, romaji: false, count: 10 },
+      all: WORDS,
+      idItem: (w) => w.id,
+      idle: { sub: '単語練習 · N5 – N2', title: 'Vocab Drill' },
+      placeholder: 'Type the English meaning', aria: 'English meaning',
+      delay: 1100, skipOnEnter: true,
+      read() {
+        return {
+          level: radio('v-level'),
+          kanji: $('v-optKanji').checked, kana: $('v-optKana').checked, romaji: $('v-optRomaji').checked,
+          count: +radio('v-count')
+        };
+      },
+      apply(s) {
+        setRadio('v-level', s.level); setRadio('v-count', s.count);
+        $('v-optKanji').checked = !!s.kanji; $('v-optKana').checked = !!s.kana; $('v-optRomaji').checked = !!s.romaji;
+      },
+      filter(s) { return WORDS.filter(w => levelOk(w, s.level)); },
+      reviewPool() { return WORDS.filter(w => this.data.review[w.id]); },
+      prep(w) { return w; },
+      valid(s) { return s.kanji || s.kana || s.romaji; },
+      status(s, pool, rvCount) {
+        const noDisplay = !(s.kanji || s.kana || s.romaji);
+        return {
+          reviewSub: rvCount
+            ? 'They come back in later sessions. Each clears after ' + CLEAR_AT + ' sessions answered right first try.'
+            : 'Words you get wrong are saved here and return in later sessions.',
+          disabled: noDisplay || pool.length === 0,
+          note: noDisplay
+            ? 'Turn on at least one of kanji, kana or romaji.'
+            : pool.length + ' words at this level' + (pool.length < s.count ? ' · this session will have ' + pool.length : '')
+        };
+      },
+      brand(s, n) {
+        const shows = [];
+        if (s.kanji) shows.push('kanji');
+        if (s.kana) shows.push('kana');
+        if (s.romaji) shows.push('romaji');
+        return {
+          sub: '単語練習 · ' + levelLabel(s.level),
+          title: (s.level === 'core' ? 'Basics' : 'N' + s.level) + ' Vocab Drill',
+          opts: ['Card shows ' + shows.join(' + '), n + (n === 1 ? ' word' : ' words')].join(' · ')
+        };
+      },
+      renderCard(w, s) {
+        const lines = [];
+        if (s.kanji && w.kanji) lines.push({ t: w.kanji, ro: false });
+        if (s.kana) lines.push({ t: w.kana, ro: false });
+        if (s.romaji) lines.push({ t: w.romaji, ro: true });
+        if (!lines.length) lines.push({ t: w.kana, ro: false });
+        const main = lines[0];
+        wordEl.textContent = main.t;
+        wordEl.removeAttribute('aria-label');
+        wordEl.className = 'word' + (main.ro ? ' ro' : '');
+        wordEl.lang = main.ro ? 'en' : 'ja';
+        wordEl.style.setProperty('--n', main.ro ? Math.max(main.t.length * 0.55, 3) : Math.max([...main.t].length, 2));
+        subEl.textContent = '';
+        lines.slice(1).forEach(l => {
+          const d = document.createElement('div');
+          d.className = l.ro ? 'ro' : 'jp';
+          d.textContent = l.t;
+          subEl.appendChild(d);
+        });
+      },
+      empty(val) { return !val.trim(); },
+      check(c, val) { return isCorrect(c.w, val); },
+      onFail() {},
+      onCorrect(c) { revealEl.textContent = c.w.meaning; revealEl.className = 'reveal good'; },
+      reveal(c) { revealEl.textContent = c.w.meaning; revealEl.className = 'reveal'; },
+      listItem(w, badge, good) {
+        return makeItem(w.kanji || w.kana, w.meaning, ' · ' + (w.kanji ? w.kana + ' · ' : '') + w.romaji, badge, good);
+      }
+    }
+  };
+
+  function makeItem(big, bold, rest, badgeText, good) {
+    const li = document.createElement('li');
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = big;
+    const r = document.createElement('span'); r.className = 'r';
+    const b = document.createElement('b'); b.textContent = bold;
+    r.appendChild(b); r.appendChild(document.createTextNode(rest));
+    const bd = document.createElement('span'); bd.className = 'badge' + (good ? ' good' : ''); bd.textContent = badgeText;
+    li.append(k, r, bd);
+    return li;
   }
+
+  Object.values(MODES).forEach(m => {
+    const d = readJSON(m.dataKey);
+    m.data = (d && typeof d === 'object' && d.review) ? d : { review: {}, sessions: 0 };
+    m.settings = Object.assign({}, m.defaults, readJSON(m.setKey) || {});
+  });
+  const saveData = (m) => writeJSON(m.dataKey, m.data);
+
+  // ---- views, tabs, header ----
+  let cur = MODES[readJSON(TAB_KEY)] || MODES.kana;
+  let view = 'setup';
+  function show(name) {
+    view = name;
+    Object.values(MODES).forEach(m => { $('view-setup-' + m.key).hidden = !(name === 'setup' && m === cur); });
+    $('view-practice').hidden = name !== 'practice';
+    $('view-results').hidden = name !== 'results';
+    document.querySelectorAll('.tab').forEach(t => {
+      const on = t.dataset.mode === cur.key;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      t.disabled = name === 'practice';
+    });
+    window.scrollTo(0, 0);
+  }
+  function setBrand(b) {
+    $('brand-sub').textContent = b.sub;
+    $('brand-title').textContent = b.title;
+    $('brand-opts').textContent = b.opts || '';
+    $('brand-opts').hidden = !b.opts;
+  }
+  function resetBrand() { setBrand(cur.idle); }
+
+  function switchMode(key) {
+    if (view === 'practice' || !MODES[key]) return;
+    cur = MODES[key];
+    writeJSON(TAB_KEY, cur.key);
+    goSetup();
+  }
+
+  // ---- setup ----
+  function refreshSetup() {
+    const m = cur, s = m.read(), pool = m.filter(s);
+    const rvCount = m.all.filter(w => m.data.review[m.idItem(w)]).length;
+    const st = m.status(s, pool, rvCount);
+    $(m.p + 'review-title').textContent = rvCount ? rvCount + (rvCount === 1 ? ' word in review' : ' words in review') : 'Review list is empty';
+    $(m.p + 'review-sub').textContent = st.reviewSub;
+    $(m.p + 'reset-btn').hidden = !(rvCount || m.data.sessions);
+    $(m.p + 'start-btn').disabled = st.disabled;
+    $(m.p + 'pool-note').textContent = st.note;
+  }
+  function goSetup() { resetBrand(); refreshSetup(); show('setup'); }
+
+  // ---- session ----
+  let S = null, advanceTimer = null;
+  function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function startSession() {
+    const m = cur, s = m.read();
+    if (!m.valid(s)) return;
+    m.settings = s; writeJSON(m.setKey, s);
+    const pool = m.filter(s);
+    if (!pool.length) return;
+    const n = Math.min(s.count, pool.length);
+    // up to half the session comes from the review list, the rest is fresh words
+    const rev = shuffle(m.reviewPool(s, pool)).slice(0, Math.ceil(n / 2));
+    const taken = new Set(rev.map(m.idItem));
+    const fresh = shuffle(pool.filter(w => !taken.has(m.idItem(w)))).slice(0, n - rev.length);
+    const words = shuffle(rev.concat(fresh)).map(w => ({ w: m.prep(w), wasReview: !!m.data.review[m.idItem(w)] }));
+    S = { mode: m, words, i: 0, results: [], cleared: [], settings: s, cur: null, done: false };
+    setBrand(m.brand(s, words.length));
+    // per-mode practice layout
+    const isKana = m.key === 'kana';
+    meaningEl.hidden = !isKana; romajiEl.hidden = !isKana;
+    subEl.hidden = isKana; revealEl.hidden = isKana;
+    $('enter-hint').hidden = !m.skipOnEnter;
+    input.placeholder = m.placeholder;
+    input.setAttribute('aria-label', m.aria);
+    show('practice');
+    showWord();
+  }
+  function setProgress(done) { $('bar-fill').style.width = (done / S.words.length * 100) + '%'; }
   function showWord() {
-    const w = S.words[S.i];
+    const m = S.mode, { w } = S.words[S.i];
     S.cur = { w, attempts: 0, wrong: false, locked: false };
     $('count').textContent = (S.i + 1) + ' / ' + S.words.length;
     setProgress(S.i);
-    renderWord(w, null);
-    $('meaning').textContent = S.settings.meaning ? (w.kanji ? w.kanji + ' · ' : '') + w.meaning : '';
-    romajiEl.textContent = '';
-    romajiEl.className = 'romaji';
+    meaningEl.textContent = ''; romajiEl.textContent = ''; romajiEl.className = 'romaji';
+    revealEl.textContent = ''; revealEl.className = 'reveal';
+    m.renderCard(w, S.settings);
     msg.textContent = ''; msg.className = 'msg';
     field.className = 'field';
     $('hint-btn').hidden = true;
@@ -1359,35 +1658,43 @@ function levelOk(w, sel) { return w.level === 0 || (sel !== 'core' && w.level >=
     input.value = '';
     input.focus();
   }
-  function recordMiss(word) {
-    const r = data.review[word] || (data.review[word] = { right: 0, missed: 0 });
+  function recordMiss(m, id) {
+    const r = m.data.review[id] || (m.data.review[id] = { right: 0, missed: 0 });
     r.missed++;
     r.last = Date.now();
-    saveData();
+    saveData(m);
   }
-  function recordRight(word) {
-    const r = data.review[word];
+  function recordRight(m, id) { // each word appears once per session, so this counts distinct sessions
+    const r = m.data.review[id];
     if (!r) return false;
     r.right++;
     r.last = Date.now();
     let cleared = false;
-    if (r.right >= CLEAR_AT) { delete data.review[word]; cleared = true; }
-    saveData();
+    if (r.right >= CLEAR_AT) { delete m.data.review[id]; cleared = true; }
+    saveData(m);
     return cleared;
+  }
+  function next() {
+    clearTimeout(advanceTimer);
+    if (!S || S.done) return;
+    S.i++;
+    if (S.i >= S.words.length) finish(); else showWord();
   }
   function onSubmit(e) {
     e.preventDefault();
-    const c = S && S.cur;
-    if (!c || c.locked || S.done) return;
+    const m = S && S.mode, c = S && S.cur;
+    if (!c || S.done) return;
+    if (c.locked) { if (m.skipOnEnter) next(); return; } // Enter again skips the short pause
     const val = input.value;
-    if (!norm(val)) { input.focus(); return; }
-    if (matches(c.w.segs, val)) return succeed(c);
+    if (m.empty(val)) { input.focus(); return; }
+    if (m.check(c, val)) return succeed(c);
     fail(c, val);
   }
   function fail(c, val) {
+    const m = S.mode;
     c.attempts++;
-    if (!c.wrong) { c.wrong = true; recordMiss(c.w.kana); }
-    renderWord(c.w, diagnose(c.w.segs, val));
+    if (!c.wrong) { c.wrong = true; recordMiss(m, m.idItem(c.w)); }
+    m.onFail(c, val);
     msg.textContent = 'Try again';
     msg.className = 'msg bad';
     field.className = 'field err';
@@ -1398,102 +1705,107 @@ function levelOk(w, sel) { return w.level === 0 || (sel !== 'core' && w.level >=
     input.select();
   }
   function succeed(c) {
+    const m = S.mode;
     c.locked = true;
     input.readOnly = true;
-    renderWord(c.w, null, 'good');
-    romajiEl.textContent = canonical(c.w.segs);
-    romajiEl.className = 'romaji good';
+    m.onCorrect(c);
     msg.textContent = 'Correct'; msg.className = 'msg good';
     field.className = 'field ok';
     $('hint-btn').hidden = true;
-    S.results.push({ word: c.w, correct: !c.wrong, attempts: c.attempts + 1 });
-    if (!c.wrong && recordRight(c.w.kana)) S.cleared.push(c.w);
+    const entry = { word: c.w, correct: !c.wrong, wasReview: S.words[S.i].wasReview };
+    S.results.push(entry);
+    if (!c.wrong) {
+      const id = m.idItem(c.w), had = !!m.data.review[id];
+      if (recordRight(m, id)) S.cleared.push(c.w);
+      else if (had) entry.progressed = true;
+    }
     setProgress(S.i + 1);
     const token = S;
-    setTimeout(() => {
-      if (S !== token || S.done) return;
-      S.i++;
-      if (S.i >= S.words.length) finish(); else showWord();
-    }, 700);
+    advanceTimer = setTimeout(() => { if (S === token) next(); }, m.delay);
   }
   function revealAnswer() {
-    const c = S.cur; if (!c || c.locked) return;
-    romajiEl.textContent = canonical(c.w.segs);
-    romajiEl.className = 'romaji';
+    const c = S && S.cur; if (!c || c.locked) return;
+    S.mode.reveal(c);
     input.focus();
   }
 
   // ---- results ----
-  function listItem(w, badgeText, good) {
-    const li = document.createElement('li');
-    const k = document.createElement('span'); k.className = 'k'; k.textContent = w.kana;
-    const r = document.createElement('span'); r.className = 'r';
-    const b = document.createElement('b'); b.textContent = canonical(w.segs || segment(w.kana));
-    r.appendChild(b); r.appendChild(document.createTextNode(' · ' + (w.kanji ? w.kanji + ' · ' : '') + w.meaning));
-    const bd = document.createElement('span'); bd.className = 'badge' + (good ? ' good' : ''); bd.textContent = badgeText;
-    li.append(k, r, bd);
-    return li;
+  function fill(listId, cardId, items) {
+    const ul = $(listId); ul.textContent = '';
+    items.forEach(li => ul.appendChild(li));
+    $(cardId).hidden = items.length === 0;
   }
   function finish() {
     if (!S || S.done) return;
+    clearTimeout(advanceTimer);
     S.done = true;
-    data.sessions = (data.sessions || 0) + 1;
-    saveData();
+    const m = S.mode;
+    m.data.sessions = (m.data.sessions || 0) + 1;
+    saveData(m);
     const total = S.results.length;
     const right = S.results.filter(r => r.correct).length;
-    const wrong = total - right;
     $('score-num').textContent = right + '/' + total;
     $('score-sub').textContent = total ? Math.round(right / total * 100) + '% right on the first try' : '';
     $('stat-right').textContent = right;
-    $('stat-wrong').textContent = wrong;
-    const ml = $('missed-list'); ml.textContent = '';
-    S.results.filter(r => !r.correct).forEach(r => {
-      const prog = data.review[r.word.kana];
-      ml.appendChild(listItem(r.word, (prog ? prog.right : 0) + '/' + CLEAR_AT));
-    });
-    $('missed-card').hidden = wrong === 0;
-    const cl = $('cleared-list'); cl.textContent = '';
-    S.cleared.forEach(w => cl.appendChild(listItem(w, 'Cleared', true)));
-    $('cleared-card').hidden = S.cleared.length === 0;
+    $('stat-wrong').textContent = total - right;
+    fill('missed-list', 'missed-card', S.results.filter(r => !r.correct).map(r => {
+      const p = m.data.review[m.idItem(r.word)];
+      return m.listItem(r.word, (p ? p.right : 0) + '/' + CLEAR_AT);
+    }));
+    fill('progress-list', 'progress-card', S.results.filter(r => r.progressed).map(r => m.listItem(r.word, m.data.review[m.idItem(r.word)].right + '/' + CLEAR_AT, true)));
+    fill('cleared-list', 'cleared-card', S.cleared.map(w => m.listItem(w, 'Cleared', true)));
     show('results');
   }
   function endSession() {
     if (!S) return;
+    clearTimeout(advanceTimer);
     if (S.results.length) finish();
     else { S.done = true; goSetup(); }
   }
-  function goSetup() { refreshSetup(); show('setup'); }
 
   // ---- reset (two-step, no confirm() dialogs) ----
-  let resetTimer = null;
-  function onReset() {
-    const btn = $('reset-btn');
+  function onReset(m) {
+    const btn = $(m.p + 'reset-btn');
     if (btn.dataset.armed) {
-      data = { review: {}, sessions: 0 };
-      saveData();
+      m.data = { review: {}, sessions: 0 };
+      saveData(m);
       delete btn.dataset.armed; btn.textContent = 'Reset progress';
-      clearTimeout(resetTimer);
+      clearTimeout(m.resetTimer);
       refreshSetup();
       return;
     }
     btn.dataset.armed = '1';
     btn.textContent = 'Tap again to erase review list';
-    resetTimer = setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'Reset progress'; }, 3500);
+    m.resetTimer = setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'Reset progress'; }, 3500);
   }
 
   // ---- wire up ----
-  applySettings(loadSettings());
-  refreshSetup();
-  $('setup-form').addEventListener('change', () => { saveSettings(readControls()); refreshSetup(); });
-  $('setup-form').addEventListener('submit', (e) => { e.preventDefault(); startSession(); });
+  Object.values(MODES).forEach(m => {
+    m.apply(m.settings);
+    $(m.p + 'setup-form').addEventListener('change', () => { writeJSON(m.setKey, m.read()); refreshSetup(); });
+    $(m.p + 'setup-form').addEventListener('submit', (e) => { e.preventDefault(); startSession(); });
+    $(m.p + 'reset-btn').addEventListener('click', () => onReset(m));
+  });
+  const tabs = [...document.querySelectorAll('.tab')];
+  tabs.forEach(t => {
+    t.addEventListener('click', () => switchMode(t.dataset.mode));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const other = tabs.find(x => x !== t);
+      switchMode(other.dataset.mode);
+      other.focus();
+    });
+  });
   $('answer-form').addEventListener('submit', onSubmit);
   field.addEventListener('animationend', () => field.classList.remove('shake'));
   $('hint-btn').addEventListener('click', revealAnswer);
   $('end-btn').addEventListener('click', endSession);
   $('again-btn').addEventListener('click', startSession);
   $('settings-btn').addEventListener('click', goSetup);
-  $('reset-btn').addEventListener('click', onReset);
+  goSetup();
 })();
+
 </script>
 
 </body></html>
