@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Currently Active Voting</title>
+<script>
+  (function () {
+    var target = new URL("blue-archive-academies/", window.location.href).href;
+    if (window.location.href !== target) {
+      window.location.replace(target);
+    }
+  })();
+</script>
+<noscript>
+  <meta http-equiv="refresh" content="0;url=blue-archive-academies/">
+</noscript>
 <style>
 :root{
   --bg:#0b0c0f; --line:rgba(255,255,255,.12); --ink:#f2f3f5; --green:#9bd17b;
