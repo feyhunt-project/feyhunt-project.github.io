@@ -189,13 +189,23 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
 
 
 /* mode tabs + header options line */
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .tab { appearance: none; border: 0; background: transparent; border-radius: 10px; padding: 10px 12px; font-weight: 600; color: var(--muted); display: flex; align-items: baseline; justify-content: center; gap: 8px; min-width: 0; transition: background .12s, color .12s; }
 .tab .jp { font-family: var(--font-kana); font-weight: 500; font-size: .85rem; opacity: .85; }
 .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 .tab:not([aria-selected="true"]):not(:disabled):hover { background: var(--bg); color: var(--ink); }
 .tab:disabled { opacity: .45; cursor: not-allowed; }
 .brand-opts { color: var(--muted); font-size: .85rem; }
+/* phrase sentences are long: smaller type, wrapped inline chunks */
+.word.phrase { display: block; font-size: clamp(1.6rem, 7.2vw, 2.5rem); line-height: 1.6; }
+.word.phrase.ro { font-weight: 500; letter-spacing: 0; }
+.word.phrase .seg { padding-inline: .06em; }
+.list.phrases li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+.list.phrases .k { grid-column: 1; max-width: none; font-size: 1.1rem; }
+.list.phrases .r { grid-column: 1; grid-row: 2; }
+.list.phrases .badge { grid-column: 2; grid-row: 1; }
+.stat span { line-height: 1.3; }
+@media (max-width: 380px) { .tab .jp { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
 </style>
 
@@ -203,6 +213,7 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
   <nav class="tabs" role="tablist" aria-label="Drill mode">
     <button type="button" class="tab" role="tab" id="tab-kana" data-mode="kana" aria-selected="true" aria-controls="view-setup-kana" tabindex="0">Kana <span class="jp">かな</span></button>
     <button type="button" class="tab" role="tab" id="tab-vocab" data-mode="vocab" aria-selected="false" aria-controls="view-setup-vocab" tabindex="-1">Vocab <span class="jp">単語</span></button>
+    <button type="button" class="tab" role="tab" id="tab-phrase" data-mode="phrase" aria-selected="false" aria-controls="view-setup-phrase" tabindex="-1">Phrase <span class="jp">文</span></button>
   </nav>
 
   <header class="brand">
@@ -332,6 +343,52 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
     </form>
   </section>
 
+  <!-- SETUP: PHRASE -->
+  <section id="view-setup-phrase" class="card" role="tabpanel" aria-labelledby="tab-phrase" hidden>
+    <form id="p-setup-form" class="stack" autocomplete="off">
+      <fieldset>
+        <legend>Show the sentence in</legend>
+        <div class="segmented" role="radiogroup" aria-label="Sentence script">
+          <label><input type="radio" name="p-show" value="romaji"><span>Romaji</span></label>
+          <label><input type="radio" name="p-show" value="kana" checked><span>Kana</span></label>
+          <label><input type="radio" name="p-show" value="kanji"><span>Kana + kanji</span></label>
+        </div>
+        <p class="sub" style="font-size:.8rem">Type the English translation. Words you miss are highlighted in the sentence.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Phrase level</legend>
+        <div class="segmented" role="radiogroup" aria-label="Phrase level">
+          <label><input type="radio" name="p-level" value="5" checked><span>N5</span></label>
+          <label><input type="radio" name="p-level" value="4"><span>N4</span></label>
+          <label><input type="radio" name="p-level" value="3"><span>N3</span></label>
+          <label><input type="radio" name="p-level" value="2"><span>N2</span></label>
+        </div>
+        <p class="sub" style="font-size:.8rem">Each level includes the easier ones before it.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Phrases per session</legend>
+        <div class="segmented" role="radiogroup" aria-label="Phrases per session">
+          <label><input type="radio" name="p-count" value="5"><span>5</span></label>
+          <label><input type="radio" name="p-count" value="10" checked><span>10</span></label>
+          <label><input type="radio" name="p-count" value="20"><span>20</span></label>
+          <label><input type="radio" name="p-count" value="30"><span>30</span></label>
+        </div>
+      </fieldset>
+
+      <div class="review-box">
+        <p><span class="big" id="p-review-title"></span><br><span class="sub" id="p-review-sub"></span></p>
+        <button type="button" class="link" id="p-reset-btn" hidden>Reset progress</button>
+      </div>
+
+      <div class="stack" style="gap:10px">
+        <button type="submit" class="btn block" id="p-start-btn">Start</button>
+        <p class="pool" id="p-pool-note"></p>
+      </div>
+    </form>
+  </section>
+
   <!-- PRACTICE (shared) -->
   <section id="view-practice" class="practice" hidden>
     <div class="topbar">
@@ -369,18 +426,18 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
         <span class="sub" id="score-sub"></span>
       </div>
       <div class="stats">
-        <div class="stat right"><b id="stat-right">0</b><span>Right first try</span></div>
-        <div class="stat wrong"><b id="stat-wrong">0</b><span>Needed retries</span></div>
+        <div class="stat right"><b id="stat-right">0</b><span>Passed · up to 1 mistake</span></div>
+        <div class="stat wrong"><b id="stat-wrong">0</b><span>Failed · 2 or more mistakes</span></div>
       </div>
     </div>
 
     <div class="card" id="missed-card" hidden>
-      <div class="section-head"><h2>Added to review</h2><span class="sub">Clear each with 5 sessions right</span></div>
+      <div class="section-head"><h2>Added to review</h2><span class="sub">Clear each with 5 sessions passed</span></div>
       <ul class="list" id="missed-list"></ul>
     </div>
 
     <div class="card" id="progress-card" hidden>
-      <div class="section-head"><h2>Review progress</h2><span class="sub">Sessions right so far</span></div>
+      <div class="section-head"><h2>Review progress</h2><span class="sub">Sessions passed so far</span></div>
       <ul class="list" id="progress-list"></ul>
     </div>
 
@@ -1353,6 +1410,107 @@ function isCorrect(w, input) {
 }
 
 
+// ==== phrases ====
+// Line format:  level>English translation>chunk|chunk|...
+// Chunk format: kanji:kana:romaji:accepted English words (alternatives joined with ~)
+// An empty kanji field means the chunk is written in kana only. An empty English field
+// means the chunk is a particle or ending that the answer does not have to cover.
+// Levels are approximate, like the word lists.
+const PHRASE_RAW = `
+5>I am a student.>私:わたし:watashi:I~me~my|:は:wa:|学生:がくせい:gakusei:student|:です。:desu.:
+5>I drink water every day.>毎日:まいにち:mainichi:every day~everyday~daily|水:みず:mizu:water|:を:o:|飲みます。:のみます。:nomimasu.:drink~drank~drunk
+5>She reads a book.>彼女:かのじょ:kanojo:she~her|:は:wa:|本:ほん:hon:book|:を:o:|読みます。:よみます。:yomimasu.:read
+5>This is my house.>:これ:kore:this~it|:は:wa:|私:わたし:watashi:my~I~me|:の:no:|家:いえ:ie:house~home|:です。:desu.:
+5>Where is the station?>駅:えき:eki:station|:は:wa:|:どこ:doko:where|:です:desu:|:か？:ka?:
+5>I eat sushi.>私:わたし:watashi:I~me|:は:wa:|寿司:すし:sushi:sushi|:を:o:|食べます。:たべます。:tabemasu.:eat~ate~eaten
+5>Today is hot.>今日:きょう:kyou:today|:は:wa:|暑い:あつい:atsui:hot~warm|:です。:desu.:
+5>What is this?>:これ:kore:this~it|:は:wa:|何:なに:nani:what|:です:desu:|:か？:ka?:
+5>I go to school.>私:わたし:watashi:I~me|:は:wa:|学校:がっこう:gakkou:school|:に:ni:|行きます。:いきます。:ikimasu.:go~goes~going~went
+5>The cat is cute.>猫:ねこ:neko:cat|:は:wa:|:かわいい:kawaii:cute~adorable~pretty|:です。:desu.:
+5>I watch TV.>私:わたし:watashi:I~me|:は:wa:|:テレビ:terebi:TV~television|:を:o:|見ます。:みます。:mimasu.:watch~see~look
+5>Thank you very much.>:どうも:doumo:|:ありがとうございます。:arigatou gozaimasu.:thank~thanks
+5>I like cats.>私:わたし:watashi:I~me|:は:wa:|猫:ねこ:neko:cat~cats|:が:ga:|好き:すき:suki:like~love|:です。:desu.:
+5>My mother is kind.>母:はは:haha:mother~mom~mum|:は:wa:|優しい:やさしい:yasashii:kind~gentle~nice~sweet|:です。:desu.:
+5>Water, please.>水:みず:mizu:water|:を:o:|:ください。:kudasai.:please~give
+5>What time is it?>今:いま:ima:|何時:なんじ:nanji:time~hour|:です:desu:|:か？:ka?:
+5>I get up at six.>私:わたし:watashi:I~me|:は:wa:|六時:ろくじ:rokuji:six~6|:に:ni:|起きます。:おきます。:okimasu.:get up~wake~woke~rise~rose
+5>It rains today.>今日:きょう:kyou:today|:は:wa:|雨:あめ:ame:rain~raining~rainy|:です。:desu.:
+5>Where is the restroom?>:トイレ:toire:toilet~restroom~bathroom~washroom|:は:wa:|:どこ:doko:where|:です:desu:|:か？:ka?:
+5>I am sorry.>:ごめんなさい。:gomen nasai.:sorry~apologize~apologies~pardon
+5>The book is on the desk.>本:ほん:hon:book|:は:wa:|机:つくえ:tsukue:desk~table|:の:no:|上:うえ:ue:on~above~top|:に:ni:|:あります。:arimasu.:
+5>I study Japanese every day.>毎日:まいにち:mainichi:every day~everyday~daily|日本語:にほんご:nihongo:Japanese|:を:o:|勉強:べんきょう:benkyou:study~learn|:します。:shimasu.:
+5>He is a teacher.>彼:かれ:kare:he~him|:は:wa:|先生:せんせい:sensei:teacher~instructor~professor|:です。:desu.:
+4>I ate breakfast this morning.>今朝、:けさ、:kesa,:this morning~morning|朝ごはん:あさごはん:asagohan:breakfast|:を:o:|食べました。:たべました。:tabemashita.:eat~ate~eaten
+4>I went to Tokyo yesterday.>昨日、:きのう、:kinou,:yesterday|東京:とうきょう:toukyou:Tokyo|:へ:e:|行きました。:いきました。:ikimashita.:go~goes~going~went~gone
+4>I do not know.>私:わたし:watashi:I~me|:は:wa:|知り:しり:shiri:know~knew|:ません。:masen.:not~never~no
+4>This bag is expensive.>:この:kono:this|:かばん:kaban:bag|:は:wa:|高い:たかい:takai:expensive~pricey~costly~high|:です。:desu.:
+4>I want to go to Japan.>日本:にほん:nihon:Japan|:へ:e:|行き:いき:iki:go|:たい:tai:want~wish~would like~like|:です。:desu.:
+4>I was tired, so I slept early.>疲れた:つかれた:tsukareta:tired~exhausted|:ので、:node,:so~because~since|早く:はやく:hayaku:early~soon|寝ました。:ねました。:nemashita.:sleep~slept~bed
+4>I will call you tomorrow.>明日、:あした、:ashita,:tomorrow|電話:でんわ:denwa:call~phone~telephone~ring|:します。:shimasu.:
+4>Please wait a moment.>:ちょっと:chotto:moment~minute~second~bit~little~while|待って:まって:matte:wait|:ください。:kudasai.:please
+4>Do you have a pen?>:ペン:pen:pen|:を:o:|持って:もって:motte:have~hold~carry~own|:います:imasu:|:か？:ka?:
+4>I like Japanese food.>私:わたし:watashi:I~me|:は:wa:|日本:にほん:nihon:Japanese~Japan|料理:りょうり:ryouri:food~cuisine~cooking~dish~meal|:が:ga:|好き:すき:suki:like~love|:です。:desu.:
+4>The weather is nice, so let's take a walk.>天気:てんき:tenki:weather|:が:ga:|:いい:ii:good~nice~fine~great~lovely|:ので、:node,:so~because~since|散歩:さんぽ:sanpo:walk~stroll|:しましょう。:shimashou.:let~shall~together~how about
+4>When I was a child, I lived in Osaka.>子供:こども:kodomo:child~kid~childhood|:の:no:|:ころ、:koro,:when~time~as~while|大阪:おおさか:oosaka:Osaka|:に:ni:|住んで:すんで:sunde:live~lived~living~reside|:いました。:imashita.:
+4>This book is more interesting than that one.>:この:kono:this|本:ほん:hon:book|:は:wa:|:あの:ano:that|本:ほん:hon:book|:より:yori:than~more~rather~compared|面白い:おもしろい:omoshiroi:interesting~fun~funny~entertaining|:です。:desu.:
+3>The game was cancelled because it rained.>雨:あめ:ame:rain~rained|:が:ga:|降った:ふった:futta:fall~fell~rain~rained~raining~falling|:ので、:node,:because~since~so|試合:しあい:shiai:game~match|:は:wa:|中止:ちゅうし:chuushi:cancel~cancelled~canceled~called off~suspended~stopped~postponed|:に:ni:|:なりました。:narimashita.:
+3>I am thinking of changing jobs.>転職:てんしょく:tenshoku:job~jobs~career~work~employment|:しよう:shiyou:|:と:to:|思って:おもって:omotte:think~consider~plan~intend~thought~wonder|:います。:imasu.:
+3>Please tell me the reason.>理由:りゆう:riyuu:reason~why~cause|:を:o:|教えて:おしえて:oshiete:tell~teach~explain~show~know|:ください。:kudasai.:please~kindly
+3>I have never eaten that.>:それ:sore:that~it|:は:wa:|食べた:たべた:tabeta:eat~ate~eaten|:ことが:koto ga:|:ありません。:arimasen.:never~not~no
+3>The meeting starts at three.>会議:かいぎ:kaigi:meeting~conference|:は:wa:|三時:さんじ:sanji:three~3|:に:ni:|始まります。:はじまります。:hajimarimasu.:start~begin~began~begun
+3>He seems very busy.>彼:かれ:kare:he~him|:は:wa:|:とても:totemo:very~really~so~extremely~quite|忙し:いそがし:isogashi:busy|:そう:sou:seem~look~appear~apparently|:です。:desu.:
+3>I am used to getting up early.>早く:はやく:hayaku:early|起きる:おきる:okiru:get up~getting up~wake~waking~rise~rising|:ことに:koto ni:|慣れて:なれて:narete:used~accustomed~get used~familiar|:います。:imasu.:
+3>I will go even if it rains.>雨:あめ:ame:rain~rains~raining|:が:ga:|降って:ふって:futte:rain~fall|:も、:mo,:even~if~although~though~still|行きます。:いきます。:ikimasu.:go~going
+3>I will do my best.>:がんばります。:ganbarimasu.:best~try~hard~effort~endeavor~persevere~work
+3>Thank you for helping me.>手伝って:てつだって:tetsudatte:help~helping~helped~assist~assisting|:くれて:kurete:|:ありがとう。:arigatou.:thank~thanks
+2>I have no choice but to give up.>諦める:あきらめる:akirameru:give up~gave up~giving up~quit~abandon~surrender|:しか:shika:only~but~except~other~choice|:ありません。:arimasen.:no~not~nothing~without~cannot
+2>I should have studied more.>:もっと:motto:more~harder~further~longer|勉強:べんきょう:benkyou:study~studied~studying|:すれば:sureba:|:よかった。:yokatta.:should~wish~better~good~regret~ought
+2>Despite being busy, he came.>忙しい:いそがしい:isogashii:busy|:にもかかわらず、:nimo kakawarazu,:despite~although~though~spite~however~still~but|彼:かれ:kare:he~him|:は:wa:|来ました。:きました。:kimashita.:come~came~arrive~arrived~attend~attended~show up
+2>It depends on the situation.>状況:じょうきょう:joukyou:situation~circumstances~circumstance~conditions~case|:に:ni:|:よります。:yorimasu.:depend~depends~depending~vary~varies
+2>I am not confident about this.>:これ:kore:this~it|:には:niwa:|自信:じしん:jishin:confident~confidence~sure~certain|:が:ga:|:ありません。:arimasen.:not~no~lack~without
+2>The price will rise next month.>来月、:らいげつ、:raigetsu,:next month~next|値段:ねだん:nedan:price~prices~cost|:が:ga:|上がります。:あがります。:agarimasu.:rise~rises~rising~go up~goes up~going up~increase~increases~climb
+2>I would like to make a reservation.>予約:よやく:yoyaku:reservation~booking~reserve~book|:を:o:|:お願いします。:onegaishimasu.:please~request~like~want~would~ask
+2>He explained the problem in detail.>彼:かれ:kare:he~him|:は:wa:|問題:もんだい:mondai:problem~issue~question~trouble|:を:o:|詳しく:くわしく:kuwashiku:detail~detailed~thoroughly~fully~closely|説明しました。:せつめいしました。:setsumei shimashita.:explain~explained~explaining~described~describe
+`;
+
+const PHRASES = PHRASE_RAW.trim().split('\n').filter(l => l.trim()).map(line => {
+  const [lv, english, rest] = line.split('>');
+  const chunks = rest.split('|').map(c => {
+    const [k, h, r, g] = c.trim().split(':');
+    return { k: k || h, h, r, g: (g || '').split('~').map(x => x.trim()).filter(Boolean) };
+  });
+  return {
+    id: 'p:' + chunks.map(c => c.h).join(''),
+    level: +lv, english: english.trim(), chunks,
+    kana: chunks.map(c => c.h).join(''),
+    kanji: chunks.map(c => c.k).join(''),
+    romaji: chunks.map(c => c.r).join(' ')
+  };
+});
+
+// ---- English answer checking for phrases ----
+// An answer passes when every chunk that carries a meaning has one of its accepted English
+// words somewhere in the answer. Contractions are expanded so "don't" supplies "not".
+function answerTokens(s) {
+  s = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  s = s.replace(/n['’]t\b/g, ' not').replace(/['’]m\b/g, ' am').replace(/['’]ll\b/g, ' will')
+       .replace(/['’]ve\b/g, ' have').replace(/['’]re\b/g, ' are').replace(/['’]d\b/g, ' would')
+       .replace(/['’]s\b/g, '').replace(/['’]/g, '');
+  return s.split(/[^a-z0-9]+/).filter(Boolean);
+}
+function wordHit(token, want) {
+  if (token === want) return true;
+  if (want.length >= 3 && token.startsWith(want) && token.length - want.length <= 3) return true; // eat -> eating
+  return want.length >= 5 && lev1(token, want); // one typo on longer words
+}
+function altHit(toks, alt) { return answerTokens(alt).every(w => toks.some(t => wordHit(t, w))); }
+// true per chunk: covered, or nothing to cover
+function phraseStatus(p, input) {
+  const toks = answerTokens(input);
+  return p.chunks.map(c => !c.g.length || c.g.some(a => altHit(toks, a)));
+}
+function phraseLevelLabel(sel) { return sel === '5' ? 'N5' : 'N5 – N' + sel; }
+
 // ==== shared word list ====
 const WORDS = [];
 const KANA_WORDS = [];
@@ -1437,8 +1595,8 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
         const due = pool.filter(w => this.data.review[this.idItem(w)]).length;
         return {
           reviewSub: rvCount
-            ? (due ? due + ' fit these settings and will come back. ' : 'None fit these settings right now. ') + 'Each clears after ' + CLEAR_AT + ' sessions answered right.'
-            : 'Words you miss are saved here and return in later sessions.',
+            ? (due ? due + ' fit these settings and will come back. ' : 'None fit these settings right now. ') + 'Each clears after ' + CLEAR_AT + ' sessions passed (1 mistake is allowed).'
+            : 'Words you fail are saved here and return in later sessions.',
           disabled: pool.length === 0,
           note: pool.length === 0
             ? 'No words match these settings. Turn an option back on.'
@@ -1499,8 +1657,8 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
         const noDisplay = !(s.kanji || s.kana || s.romaji);
         return {
           reviewSub: rvCount
-            ? 'They come back in later sessions. Each clears after ' + CLEAR_AT + ' sessions answered right first try.'
-            : 'Words you get wrong are saved here and return in later sessions.',
+            ? 'They come back in later sessions. Each clears after ' + CLEAR_AT + ' sessions passed (1 mistake is allowed).'
+            : 'Words you fail are saved here and return in later sessions.',
           disabled: noDisplay || pool.length === 0,
           note: noDisplay
             ? 'Turn on at least one of kanji, kana or romaji.'
@@ -1546,8 +1704,78 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
       listItem(w, badge, good) {
         return makeItem(w.kanji || w.kana, w.meaning, ' · ' + (w.kanji ? w.kana + ' · ' : '') + w.romaji, badge, good);
       }
+    },
+
+    phrase: {
+      key: 'phrase', p: 'p-', dataKey: 'phrase-drill:v1', setKey: 'phrase-drill:settings',
+      defaults: { level: '5', show: 'kana', count: 10 },
+      all: PHRASES,
+      idItem: (w) => w.id,
+      idle: { sub: '文練習 · 英訳', title: 'Phrase Drill' },
+      placeholder: 'Type the English translation', aria: 'English translation',
+      delay: 1800, skipOnEnter: true,
+      read() { return { level: radio('p-level'), show: radio('p-show'), count: +radio('p-count') }; },
+      apply(s) { setRadio('p-level', s.level); setRadio('p-show', s.show); setRadio('p-count', s.count); },
+      filter(s) { return PHRASES.filter(w => w.level >= +s.level); },
+      reviewPool() { return PHRASES.filter(w => this.data.review[w.id]); },
+      prep(w) { return w; },
+      valid() { return true; },
+      status(s, pool, rvCount) {
+        return {
+          reviewSub: rvCount
+            ? 'They come back in later sessions. Each clears after ' + CLEAR_AT + ' sessions passed (1 mistake is allowed).'
+            : 'Phrases you fail are saved here and return in later sessions.',
+          disabled: pool.length === 0,
+          note: pool.length + ' phrases at this level' + (pool.length < s.count ? ' · this session will have ' + pool.length : '')
+        };
+      },
+      brand(s, n) {
+        const shown = { romaji: 'romaji', kana: 'kana', kanji: 'kana + kanji' }[s.show];
+        return {
+          sub: '文練習 · ' + phraseLevelLabel(s.level),
+          title: 'N' + s.level + ' Phrase Drill',
+          opts: 'Shown in ' + shown + ' · ' + n + (n === 1 ? ' phrase' : ' phrases')
+        };
+      },
+      renderCard(w, s) {
+        wordEl.className = 'word phrase' + (s.show === 'romaji' ? ' ro' : '');
+        wordEl.lang = s.show === 'romaji' ? 'en' : 'ja';
+        wordEl.removeAttribute('aria-label');
+        subEl.textContent = '';
+        renderPhrase(w, null, null, s.show);
+      },
+      empty(val) { return !val.trim(); },
+      check(c, val) { c.st = phraseStatus(c.w, val); return c.st.every(Boolean); },
+      onFail(c) { renderPhrase(c.w, c.st, null, S.settings.show); },
+      onCorrect(c) {
+        const show = S.settings.show;
+        renderPhrase(c.w, null, 'good', show);
+        revealEl.textContent = c.w.english; revealEl.className = 'reveal good';
+        const other = { kanji: c.w.kanji, kana: c.w.kana, romaji: c.w.romaji };
+        ['kanji', 'kana', 'romaji'].filter(k => k !== show && !(k === 'kanji' && other.kanji === other.kana)).forEach(k => {
+          const d = document.createElement('div');
+          d.className = k === 'romaji' ? 'ro' : 'jp';
+          d.textContent = other[k];
+          subEl.appendChild(d);
+        });
+      },
+      reveal(c) { revealEl.textContent = c.w.english; revealEl.className = 'reveal'; },
+      listItem(w, badge, good) { return makeItem(w.kanji, w.english, ' · ' + w.romaji, badge, good); }
     }
   };
+
+  // sentence as clickable-size chunks; chunks in `st` marked false are highlighted
+  function renderPhrase(p, st, cls, show) {
+    wordEl.textContent = '';
+    p.chunks.forEach((c, i) => {
+      if (i && show === 'romaji') wordEl.appendChild(document.createTextNode(' '));
+      const sp = document.createElement('span');
+      sp.className = 'seg' + (cls ? ' ' + cls : (st && !st[i] ? ' bad' : ''));
+      sp.textContent = show === 'romaji' ? c.r : show === 'kana' ? c.h : c.k;
+      wordEl.appendChild(sp);
+    });
+    wordEl.setAttribute('aria-label', p.kana);
+  }
 
   function makeItem(big, bold, rest, badgeText, good) {
     const li = document.createElement('li');
@@ -1636,6 +1864,7 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
     const isKana = m.key === 'kana';
     meaningEl.hidden = !isKana; romajiEl.hidden = !isKana;
     subEl.hidden = isKana; revealEl.hidden = isKana;
+    subEl.textContent = '';
     $('enter-hint').hidden = !m.skipOnEnter;
     input.placeholder = m.placeholder;
     input.setAttribute('aria-label', m.aria);
@@ -1692,10 +1921,10 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
   }
   function fail(c, val) {
     const m = S.mode;
-    c.attempts++;
-    if (!c.wrong) { c.wrong = true; recordMiss(m, m.idItem(c.w)); }
+    c.attempts++; // one mistake is forgiven; the second counts as a fail
+    if (c.attempts >= 2 && !c.wrong) { c.wrong = true; recordMiss(m, m.idItem(c.w)); }
     m.onFail(c, val);
-    msg.textContent = 'Try again';
+    msg.textContent = c.attempts === 1 ? 'Try again · 1 of 2 mistakes' : 'Try again · marked as missed';
     msg.className = 'msg bad';
     field.className = 'field err';
     void field.offsetWidth;
@@ -1732,6 +1961,7 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
   // ---- results ----
   function fill(listId, cardId, items) {
     const ul = $(listId); ul.textContent = '';
+    ul.classList.toggle('phrases', cur.key === 'phrase');
     items.forEach(li => ul.appendChild(li));
     $(cardId).hidden = items.length === 0;
   }
@@ -1745,7 +1975,7 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
     const total = S.results.length;
     const right = S.results.filter(r => r.correct).length;
     $('score-num').textContent = right + '/' + total;
-    $('score-sub').textContent = total ? Math.round(right / total * 100) + '% right on the first try' : '';
+    $('score-sub').textContent = total ? Math.round(right / total * 100) + '% passed' : '';
     $('stat-right').textContent = right;
     $('stat-wrong').textContent = total - right;
     fill('missed-list', 'missed-card', S.results.filter(r => !r.correct).map(r => {
@@ -1792,7 +2022,8 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
     t.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault();
-      const other = tabs.find(x => x !== t);
+      const step = e.key === 'ArrowRight' ? 1 : -1;
+      const other = tabs[(tabs.indexOf(t) + step + tabs.length) % tabs.length];
       switchMode(other.dataset.mode);
       other.focus();
     });
