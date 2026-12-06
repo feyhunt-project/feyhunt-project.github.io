@@ -296,7 +296,7 @@ html.tiers-open .below{display:block;animation:paneIn .35s ease}
 <main>
   <div class="stage">
   <header class="head">
-    <p class="period">05/13 12:00 AM to 06/30 11:59 PM (UTC)</p>
+    <p class="period">12/07 12:00 AM to 12/31 11:59 PM (UTC)</p>
     <h1 id="title"></h1>
     <div class="tier-prog">
       <p class="next-tier" id="next-tier"></p>
@@ -354,7 +354,7 @@ html.tiers-open .below{display:block;animation:paneIn .35s ease}
 
   <footer class="site-foot" id="site-foot">
     <a class="brand" id="brand" target="_blank" rel="noopener noreferrer" hidden><img id="brand-img" alt=""></a>
-    <p>Fan-made project, not affiliated with the official Stella Sora game. <button type="button" class="foot-link" id="privacy-link">Privacy notice</button></p>
+    <p>Fan-made project, not affiliated with the official Blue Archive game. <button type="button" class="foot-link" id="privacy-link">Privacy notice</button></p>
   </footer>
 
   <button type="button" class="dev-badge" id="dev-badge" hidden title="Click, or press ↑ ↓ ← →, to leave dev mode">Dev mode · everything unlocked</button>
@@ -403,11 +403,11 @@ const PAGE_TITLE = "Blue Archive Favorite Academy Voting";   // change the page 
 const LOGO_URL = "logo.webp";   // your logo, in the same folder as index.html (any image format the browser reads: webp, png, svg ...). "" = no logo. A missing file is simply left out.
 const CHANNEL_URL = "https://www.youtube.com/@FeyHunt";   // where clicking the logo goes
 const BRAND_NAME = "FeyHunt";   // used for the logo's tooltip / screen-reader label
-const STORAGE_ID = "stella-sora-favorite-character-voting";   // optional. Saved data is filed under this page's id, so several pages on one site (Stella Sora, Blue Archive ...) never share or wipe each other's data.
+const STORAGE_ID = "blue-archive-favorite-academy-voting";   // optional. Saved data is filed under this page's id, so several pages on one site (Stella Sora, Blue Archive ...) never share or wipe each other's data.
                          // "" = the id is made from PAGE_TITLE (editing the title then starts a fresh list). Set a fixed word here, e.g. "blue-archive", to keep the data when you reword the title.
 const VOTE_COOLDOWN_MS = 750;   // minimum time per vote: the pick animation + hand-over to the next pair (design note: about 1 vote / second at most)
 const UNDO_LIMIT = 3;            // how many of the most recent votes can be undone (dev mode: unlimited). Votes older than that are "committed".
-const VOTE_ENDPOINT = "https://stella-sora-character-votes.feyhunt-project.workers.dev";        // your Cloudflare Worker URL, e.g. "https://tier-votes.yourname.workers.dev". "" = votes stay in this browser only (nothing is sent).
+const VOTE_ENDPOINT = "https://tier-vote-gateway.feyhunt-project.workers.dev";        // your Cloudflare Worker URL, e.g. "https://tier-votes.yourname.workers.dev". "" = votes stay in this browser only (nothing is sent).
 const KOTH_CHANCE = 0.6;         // King of the Hill: chance that the winner stays for the next screen (same side) against a new opponent
 const KOTH_MAX_STREAK = 2;       // ...but a character is carried over at most this many times in a row, then a fresh pair is shown
 const LEAVE_MS = 230;            // the last part of that time: the pair fades out
@@ -1223,7 +1223,7 @@ function setTiersOpen(open){
 }
 function setNerd(on){ nerdOn=on; applyView(); }
 /* ----- save tier image (canvas-drawn, matches the tiers currently shown) ----- */
-const SHARE_IMAGE_FOOTER="#StellaSora";   // small text under the link on the saved image (hashtag, credit ...); "" for none
+const SHARE_IMAGE_FOOTER="#BlueArchive";   // small text under the link on the saved image (hashtag, credit ...); "" for none
 const SHARE_URL="";                      // public address of this page: printed + QR-coded on the saved image. "" = this page's own address
 const SHARE_CTA="Make your own tier list. Take the vote test too!";   // sentence next to the QR code
 const shareLink=()=>(SHARE_URL||location.href.split(/[?#]/)[0]).replace(/index\.html$/,"");
