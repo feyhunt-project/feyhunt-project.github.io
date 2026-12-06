@@ -1,10 +1,18 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Kana & Vocab Drill</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kana &amp; Vocab Drill</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
 /* Layout: one centered column (max 560px). Three views share it: setup card, practice stage, results summary. */
 :root {
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   --bg: #F4F5F7;
   --surface: #FFFFFF;
   --ink: #15171C;
@@ -20,6 +28,7 @@
   --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-kana: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
 }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0F1115; --surface: #171A20; --ink: #ECEEF2; --muted: #9AA3B2; --line: #262B34;
@@ -37,6 +46,7 @@
 
 * { box-sizing: border-box; }
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
@@ -47,6 +57,8 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   -webkit-text-size-adjust: 100%;
 }
+img { max-width: 100%; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
 .app { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
@@ -114,16 +126,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
   --n: 4;
   display: flex; flex-wrap: wrap; justify-content: center;
   font-family: var(--font-kana); font-weight: 500; line-height: 1.25;
-  font-size: clamp(2.25rem, calc(min(84vw, 480px) / var(--n)), 6.5rem);
+  font-size: clamp(1.75rem, calc(min(84vw, 480px) / var(--n)), 6.5rem);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .seg { border-radius: .14em; padding-inline: .02em; transition: color .15s, background .15s; }
 .seg.bad { color: var(--bad); background: var(--bad-soft); }
 .seg.missing { color: var(--bad); text-decoration: underline dashed; text-decoration-thickness: .05em; text-underline-offset: .14em; }
 .seg.good { color: var(--good); }
-.meaning { min-height: 1.5em; color: var(--muted); }
-.romaji { min-height: 1.6em; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.meaning { min-height: 1.5em; color: var(--muted); max-width: 92%; text-wrap: balance; }
+.romaji { min-height: 1.6em; font-weight: 600; letter-spacing: .02em; color: var(--muted); max-width: 92%; overflow-wrap: anywhere; }
 .romaji.good { color: var(--good); }
+.anime-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  padding: 2px 9px; border-radius: 99px;
+  background: var(--accent-soft); color: var(--accent);
+}
 .answer { display: flex; flex-direction: column; gap: 10px; }
 .field { display: flex; gap: 8px; }
 .field input[type="text"] {
@@ -152,7 +171,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .list li { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: center; column-gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
 .list li:first-child { border-top: 0; }
-.list .k { font-family: var(--font-kana); font-size: 1.35rem; font-weight: 500; overflow-wrap: anywhere; }
+.list .k { font-family: var(--font-kana); font-size: 1.2rem; font-weight: 500; overflow-wrap: anywhere; max-width: 8em; }
 .list .r { min-width: 0; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
 .list .r b { color: var(--ink); font-weight: 600; }
 .badge { font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; padding: 3px 9px; border-radius: 99px; background: var(--bad-soft); color: var(--bad); white-space: nowrap; }
@@ -170,25 +189,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .btn { padding-inline: 16px; }
 }
 
-
 [hidden] { display: none !important; }
 /* vocab-specific */
 .stage { gap: 10px; }
-.word { font-size: clamp(2.5rem, calc(min(84vw, 480px) / var(--n)), 6rem); }
+.word { font-size: clamp(1.75rem, calc(min(84vw, 480px) / var(--n)), 6rem); }
 .word.ro { font-family: var(--font-ui); font-weight: 600; letter-spacing: -0.01em; }
-.word-sub { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; }
-.word-sub .jp { font-family: var(--font-kana); font-size: 1.5rem; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
-.word-sub .ro { font-size: 1.1rem; font-weight: 500; color: var(--muted); letter-spacing: .02em; overflow-wrap: anywhere; }
-.reveal { min-height: 1.6em; font-size: 1.25rem; font-weight: 600; color: var(--muted); text-wrap: balance; }
-.reveal.good { color: var(--good); }
-.option .t .kana { font-family: var(--font-kana); }
-.list .k { max-width: 7em; }
-.hint-line { color: var(--muted); font-size: .8rem; text-align: center; }
-kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); }
-@media (hover: none) { .kbd-hint { display: none; } }
-
-
-/* mode tabs + header options line */
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .tab { appearance: none; border: 0; background: transparent; border-radius: 10px; padding: 10px 12px; font-weight: 600; color: var(--muted); display: flex; align-items: baseline; justify-content: center; gap: 8px; min-width: 0; transition: background .12s, color .12s; }
 .tab .jp { font-family: var(--font-kana); font-weight: 500; font-size: .85rem; opacity: .85; }
@@ -197,7 +202,7 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
 .tab:disabled { opacity: .45; cursor: not-allowed; }
 .brand-opts { color: var(--muted); font-size: .85rem; }
 /* phrase sentences are long: smaller type, wrapped inline chunks */
-.word.phrase { display: block; font-size: clamp(1.6rem, 7.2vw, 2.5rem); line-height: 1.6; }
+.word.phrase { display: block; font-size: clamp(1.55rem, 6.8vw, 2.4rem); line-height: 1.6; }
 .word.phrase.ro { font-weight: 500; letter-spacing: 0; }
 .word.phrase .seg { padding-inline: .06em; }
 .list.phrases li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
@@ -205,9 +210,39 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
 .list.phrases .r { grid-column: 1; grid-row: 2; }
 .list.phrases .badge { grid-column: 2; grid-row: 1; }
 .stat span { line-height: 1.3; }
+.imported-note {
+  margin-top: 8px;
+  font-size: .8rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+/* word-by-word interlinear gloss in phrase reveal */
+.gloss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  max-width: 100%;
+}
+.gloss-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+.gloss-item .gk { font-family: var(--font-kana); font-size: .88rem; font-weight: 500; color: var(--ink); }
+.gloss-item .gr { font-size: .72rem; color: var(--muted); }
+.gloss-item .ge { font-size: .76rem; font-weight: 600; color: var(--accent); margin-top: 2px; }
 @media (max-width: 380px) { .tab .jp { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
 </style>
+</head>
+<body>
 
 <div class="app">
   <nav class="tabs" role="tablist" aria-label="Drill mode">
@@ -256,6 +291,10 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
           <label class="option" for="k-optSmall">
             <span class="t"><b>Small kana &amp; long vowels</b><small>Words with <span class="kana">きゃ っ ー ファ</span></small></span>
             <span class="switch"><input type="checkbox" id="k-optSmall" checked><i></i></span>
+          </label>
+          <label class="option" for="k-optAnime">
+            <span class="t"><b>Anime quotes &amp; iconic phrases</b><small>Famous lines &amp; catchphrases <span class="kana">名言</span></small></span>
+            <span class="switch"><input type="checkbox" id="k-optAnime" checked><i></i></span>
           </label>
           <label class="option" for="k-optMeaning">
             <span class="t"><b>Show kanji &amp; meaning</b><small>A small hint under each word</small></span>
@@ -317,6 +356,10 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
             <span class="t"><b>Romaji</b><small>Latin letters <span class="kana">taisetsu</span></small></span>
             <span class="switch"><input type="checkbox" id="v-optRomaji"><i></i></span>
           </label>
+          <label class="option" for="v-optAnime">
+            <span class="t"><b>Anime quotes &amp; iconic phrases</b><small>Famous lines &amp; catchphrases <span class="kana">名言</span></small></span>
+            <span class="switch"><input type="checkbox" id="v-optAnime" checked><i></i></span>
+          </label>
         </div>
       </fieldset>
 
@@ -359,12 +402,22 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
       <fieldset>
         <legend>Phrase level</legend>
         <div class="segmented" role="radiogroup" aria-label="Phrase level">
-          <label><input type="radio" name="p-level" value="5" checked><span>N5</span></label>
+          <label><input type="radio" name="p-level" value="5"><span>N5</span></label>
           <label><input type="radio" name="p-level" value="4"><span>N4</span></label>
           <label><input type="radio" name="p-level" value="3"><span>N3</span></label>
-          <label><input type="radio" name="p-level" value="2"><span>N2</span></label>
+          <label><input type="radio" name="p-level" value="2" checked><span>N2</span></label>
         </div>
         <p class="sub" style="font-size:.8rem">Each level includes the easier ones before it.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Include</legend>
+        <div class="options">
+          <label class="option" for="p-optAnime">
+            <span class="t"><b>Anime quotes &amp; iconic lines</b><small>Famous lines &amp; catchphrases <span class="kana">名言</span></small></span>
+            <span class="switch"><input type="checkbox" id="p-optAnime" checked><i></i></span>
+          </label>
+        </div>
       </fieldset>
 
       <fieldset>
@@ -398,6 +451,7 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
     <div class="bar" aria-hidden="true"><div id="bar-fill"></div></div>
 
     <div class="stage">
+      <span class="anime-tag" id="anime-tag" hidden>Anime Quote</span>
       <div class="word" id="word" lang="ja" aria-live="polite"></div>
       <div class="word-sub" id="word-sub" lang="ja"></div>
       <div class="meaning" id="meaning"></div>
@@ -434,6 +488,7 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
     <div class="card" id="missed-card" hidden>
       <div class="section-head"><h2>Added to review</h2><span class="sub">Clear each with 5 sessions passed</span></div>
       <ul class="list" id="missed-list"></ul>
+      <p class="imported-note" id="imported-vocab-note" hidden></p>
     </div>
 
     <div class="card" id="progress-card" hidden>
@@ -454,7 +509,12 @@ kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border: 1px solid var(
 </div>
 
 <script>
-// Built-in word list: "kana meaning", one per line.
+// Built-in word & phrase lists:
+// - HIRA_RAW / KATA_RAW: "kana meaning", one per line (Basics / level 0)
+// - N5_RAW .. N2_RAW: "reading|kanji|meaning" or "reading|meaning"
+//   Prefixing a line with "*" marks it as an iconic anime quote / catchphrase.
+//   Note: Keep `reading` strictly pure kana (no spaces/punctuation) so Kana Drill segmentation works seamlessly!
+
 const HIRA_RAW = `
 あさ morning
 いえ house
@@ -612,7 +672,30 @@ const HIRA_RAW = `
 きっさてん coffee shop
 ほっかいどう Hokkaido
 ねっこ root
+おはよう good morning
+こんにちは hello, good afternoon
+こんばんは good evening
+おやすみなさい good night
+さようなら goodbye
+すみません excuse me, sorry
+ごめんなさい I am sorry
+おねがいします please
+いただきます thank you for the meal
+ごちそうさまでした thank you for the meal (after eating)
+ただいま I am home
+おかえりなさい welcome back
+いってきます I am heading out
+いってらっしゃい take care, see you later
+はじめまして nice to meet you
+どうぞよろしく pleased to meet you
+はい yes
+いいえ no
+すごい amazing
+かわいい cute
+かっこいい cool, handsome
+だいすき I love it
 `;
+
 const KATA_RAW = `
 アメリカ America
 イタリア Italy
@@ -716,10 +799,24 @@ const KATA_RAW = `
 タオル towel
 ミキサー mixer
 ピクニック picnic
+マンガ manga
+ヒーロー hero
+モンスター monster
+ドラゴン dragon
+ファンタジー fantasy
+ロボット robot
+スキル skill
+クエスト quest
+ボス boss
+ステージ stage
+アイテム item
+パワー power
+エネルギー|エネルギー源|energy
+コスプレ cosplay
+オタク otaku, geek
 `;
 
-// JLPT lists. Format: "reading|kanji|meaning", or "reading|meaning" when there is no kanji form.
-// Levels are approximate (assembled from common study lists, not an official JLPT list).
+// JLPT N5: Core vocabulary, everyday phrases & beginner anime quotes
 const N5_RAW = `
 いち|一|one
 に|二|two
@@ -828,7 +925,56 @@ const N5_RAW = `
 ぜんぶ|全部|all
 すこし|少し|a little
 たくさん|many
+おげんきですか|お元気ですか？|how are you
+だいじょうぶです|大丈夫です|it is all right, I am fine
+わかりました|分かりました|I understand
+わかりません|分かりません|I do not understand
+もういちどおねがいします|もう一度お願いします|one more time please
+いくらですか|いくらですか？|how much is it
+これはなんですか|これは何ですか？|what is this
+トイレはどこですか|トイレはどこですか？|where is the restroom
+おなまえはなんですか|お名前は何ですか？|what is your name
+いまなんじですか|今何時ですか？|what time is it now
+おなかがすきました|お腹が空きました|I am hungry
+のどがかわきました|喉が渇きました|I am thirsty
+つかれました|疲れました|I am tired
+きをつけて|気をつけて|be careful, take care
+がんばって|頑張って|do your best, good luck
+おつかれさまでした|お疲れ様でした|good work today
+おめでとうございます|おめでとうございます|congratulations
+おたんじょうびおめでとう|お誕生日おめでとう|happy birthday
+しんぱいしないで|心配しないで|do not worry
+もちろん|勿論|of course
+ほんとうですか|本当ですか？|really, is that true
+ちがいます|違います|that is wrong, no
+そうですね|そうですね|that is right, let me see
+ちょっとまってください|ちょっと待ってください|please wait a moment
+てつだってください|手伝ってください|please help me
+おしえてください|教えてください|please tell me, please teach me
+みせてください|見せてください|please show me
+どこにいきますか|どこに行きますか？|where are you going
+なにをしていますか|何をしていますか？|what are you doing
+きょうはいいてんきですね|今日はいい天気ですね|nice weather today, isn't it
+またあした|また明日|see you tomorrow
+またあとで|また後で|see you later
+いっしょにいきましょう|一緒に行きましょう|let's go together
+じかんがありません|時間がありません|I do not have time
+おかねがありません|お金がありません|I do not have money
+にほんごがすこしわかります|日本語が少し分かります|I understand a little Japanese
+しつもんがあります|質問があります|I have a question
+*おまえはもうしんでいる|お前はもう死んでいる|you are already dead
+*かいぞくおうにおれはなる|海賊王に俺はなる！|I am going to be King of the Pirates
+*だってばよ|だってばよ！|believe it, you know
+*しんじつはいつもひとつ|真実はいつもひとつ！|there is always only one truth
+*つきにかわっておしおきよ|月にかわっておしおきよ！|in the name of the moon, I will punish you
+*めぐみんです|めぐみんです！|my name is Megumin
+*やれやれだぜ|やれやれだぜ|good grief
+*たたかえ|戦え！|fight
+*いきて|生きて|live
+*あきらめないで|諦めないで|do not give up
 `;
+
+// JLPT N4: Intermediate-beginner vocabulary, natural phrases & anime quotes
 const N4_RAW = `
 あんしん|安心|peace of mind
 いけん|意見|opinion
@@ -916,7 +1062,52 @@ const N4_RAW = `
 もうすぐ|soon
 ずいぶん|随分|quite
 ちょうど|丁度|exactly
+おせわになりました|お世話になりました|thank you for your help
+おじゃまします|お邪魔します|excuse me for intruding
+おまたせしました|お待たせしました|sorry to have kept you waiting
+かしこまりました|畏まりました|certainly, understood
+しょうがない|仕様がない|it cannot be helped
+しかたがない|仕方がない|there is no other way
+きにしないで|気にしないで|do not mind it, never mind
+おだいじに|お大事に|get well soon
+どういたしまして|どう致しまして|you are welcome
+ひさしぶり|久しぶり|long time no see
+おかげさまで|お陰様で|thanks to you
+えんりょしないで|遠慮しないで|do not hold back, make yourself at home
+やくそくします|約束します|I promise
+まちがえました|間違えました|I made a mistake
+まにあいました|間に合いました|I made it in time
+きをつけてかえってください|気をつけて帰ってください|please get home safely
+おさきにしつれいします|お先に失礼します|excuse me for leaving first
+いそいでください|急いでください|please hurry
+おもいだせません|思い出せません|I cannot remember
+じゅんびができました|準備ができました|the preparations are ready
+れんらくしてください|連絡してください|please contact me
+そうだんしてもいいですか|相談してもいいですか？|may I consult with you
+きもちがいい|気持ちがいい|it feels good
+きもちがわるい|気持ちが悪い|I feel sick, unpleasant
+ざんねんですが|残念ですが|unfortunately
+たのしみにしています|楽しみにしています|I am looking forward to it
+むりしないでください|無理しないでください|please do not overdo it
+きゅうに|急に|suddenly
+かならずいきます|必ず行きます|I will definitely go
+せわをする|世話をする|to take care of
+やくにたつ|役に立つ|to be useful
+きがつく|気がつく|to notice
+きにいる|気に入る|to be pleased with, to like
+*にげちゃだめだ|逃げちゃダメだ|I must not run away
+*とうかこうかん|等価交換|equivalent exchange
+*ゆめをあきらめてしんでくれ|夢を諦めて死んでくれ|give up on your dreams and die
+*おまえはすでにしんでいる|お前はすでに死んでいる|you are already dead
+*しんぞうをささげよ|心臓を捧げよ！|dedicate your hearts
+*かめはめは|かめはめ波！|Kamehameha
+*おれはひとりじゃない|俺は一人じゃない|I am not alone
+*なかまがいるから|仲間がいるから|because I have my friends
+*せかいはざんこくだ|世界は残酷だ|the world is cruel
+*ぼくがきらだ|僕がキラだ|I am Kira
 `;
+
+// JLPT N3: Intermediate vocabulary, idiomatic phrases & anime quotes
 const N3_RAW = `
 あいず|合図|signal
 あきらめる|諦める|to give up
@@ -1049,7 +1240,44 @@ const N3_RAW = `
 タイトル|title
 チケット|ticket
 データ|data
+おかげさまでげんきです|お陰様で元気です|I am doing well, thanks to you
+きがする|気がする|I have a feeling that
+きになる|気になる|to be on one's mind, to be curious about
+きにいりました|気に入りました|I really like it
+めいわくをかけてすみません|迷惑をかけてすみません|sorry for causing trouble
+しんじられない|信じられない|unbelievable
+どうしよう|どうしよう|what should I do
+まかせてください|任せてください|please leave it to me
+あきらめないでください|諦めないでください|please do not give up
+どりょくはうらぎらない|努力は裏切らない|hard work never betrays you
+ゆだんたいてき|油断大敵|carelessness is one's greatest enemy
+いっしょうけんめい|一生懸命|with all one's might
+じしんをもって|自信を持って|have confidence
+かんしゃしています|感謝しています|I am grateful
+やくそくをまもる|約束を守る|to keep a promise
+やくそくをやぶる|約束を破る|to break a promise
+ちがいがわかる|違いが分かる|to tell the difference
+きょうみがある|興味がある|to be interested in
+せきにんをとる|責任を取る|to take responsibility
+えんりょなく|遠慮なく|without hesitation
+おもいがけない|思いがけない|unexpected
+つかれがとれる|疲れが取れる|to recover from fatigue
+きぶんてんかん|気分転換|change of pace
+うそをつく|嘘をつく|to tell a lie
+ほんねをいう|本音を言う|to speak one's true feelings
+*ひとはころされればしぬ|人は殺されれば死ぬ|people die when they are killed
+*けいかくどおり|計画通り|all according to plan
+*おれのドリルはてんをつくドリルだ|俺のドリルは天を突くドリルだ！|my drill is the drill that will pierce the heavens
+*あきらめたらそこでしあいしゅうりょうですよ|諦めたらそこで試合終了ですよ|if you give up, the game is already over
+*おれをだれだとおもっている|俺を誰だと思っている！|who the hell do you think I am
+*たたかわなければかてない|戦わなければ勝てない|if you do not fight, you cannot win
+*このせかいのすべてをそこにおいてきた|この世の全てをそこに置いてきた|I left everything this world has to offer there
+*じぶんをしんじないやつなんかにどりょくするかちはない|自分を信じない奴なんかに努力する価値はない|someone who does not believe in themselves has no worth in working hard
+*だいじょうぶぼくさいきょうだから|大丈夫、僕最強だから|don't worry, because I am the strongest
+*せかいをかえるのはいつもほんのひとにぎりのゆうきだ|世界を変えるのはいつもほんの一握りの勇気だ|what changes the world is always just a handful of courage
 `;
+
+// JLPT N2: Upper-intermediate vocabulary, nuanced expressions & iconic anime quotes
 const N2_RAW = `
 あいまい|曖昧|vague
 あくしゅ|握手|handshake
@@ -1215,8 +1443,37 @@ const N2_RAW = `
 ワンピース|dress
 ファッション|fashion
 フィルム|film
+かくごをきめる|覚悟を決める|to make up one's mind, to brace oneself
+きにさわったらごめんなさい|気に障ったらごめんなさい|sorry if I offended you
+くちをはさむ|口を挟む|to butt in, to interrupt
+てをぬく|手を抜く|to cut corners
+めをつぶる|目をつぶる|to turn a blind eye
+はらがたつ|腹が立つ|to get angry
+むねがいっぱい|胸がいっぱい|heart is full of emotion
+みみがいいたい|耳が痛い|painful to hear (because it's true)
+あしをひっぱる|足を引っ張る|to hold someone back
+きがむく|気が向く|to feel like doing something
+ねにもつ|根に持つ|to hold a grudge
+かおがひろい|顔が広い|to have many connections
+うでがなる|腕が鳴る|to be itching to show one's skill
+ほねがおれる|骨が折れる|to require a lot of effort
+こしをすえる|腰を据える|to settle down to work
+てにおえない|手に負えない|uncontrollable, out of hand
+きをとりなおす|気を取り直す|to pull oneself together
+おせっかいをやく|お節介を焼く|to meddle
+しんぼうづよい|辛抱強い|patient, persevering
+よゆうがある|余裕がある|to have room to spare, to be composed
+*ほんとうのいたみをしらぬものにほんとうのへいわはわからん|本当の痛みを知らぬ者に本当の平和は分からん|those who do not know true pain can never understand true peace
+*たとえおれがしんでもおまえはいきていけ|たとえ俺が死んでもお前は生きていけ|even if I die, you keep living
+*きょうふはあくではない|恐怖は悪ではない|fear is not evil
+*にんげんのつよさとはじぶんをかえるつよさだ|人間の強さとは自分を変える強さだ|human strength is the strength to change oneself
+*うたがうよりしんじるほうがずっとうつくしい|疑うより信じるほうがずっと美しい|believing is far more beautiful than doubting
+*さだめなどないじぶんできめるものだ|運命などない自分で決めるものだ|there is no such thing as fate, you decide it yourself
+*まもりたいものがあるからひとはつよくなれる|守りたいものがあるから人は強くなれる|people become strong because they have something they want to protect
+*かこはかえられないがみらいはかえられる|過去は変えられないが未来は変えられる|you cannot change the past, but you can change the future
+*せかいがどうあろうとおれはおれのしんじるみちをいく|世界がどうあろうと俺は俺の信じる道を行く|no matter how the world is, I will walk the path I believe in
+*きせきはおこすものだ|奇跡は起こすものだ|miracles are something you make happen
 `;
-
 
 const BASE = {
   'あ':['a'],'い':['i'],'う':['u'],'え':['e'],'お':['o'],
@@ -1361,8 +1618,10 @@ function diagnose(segs, input) {
 function canonical(segs) { return segs.map(s => s.variants[0]).join(''); }
 
 function parseList(raw, level) {
-  return raw.trim().split('\n').map(line => {
-    const t = line.trim();
+  return raw.trim().split('\n').filter(Boolean).map(line => {
+    let t = line.trim();
+    const anime = t.startsWith('*');
+    if (anime) t = t.slice(1).trim();
     let kana, kanji = '', meaning;
     if (t.includes('|')) {
       const p = t.split('|');
@@ -1371,8 +1630,10 @@ function parseList(raw, level) {
       const i = t.indexOf(' ');
       kana = t.slice(0, i); meaning = t.slice(i + 1);
     }
+    // Strip any accidental spaces/punctuation from kana so segment() always succeeds
+    kana = kana.replace(/[\s　。、！？!?・…「」『』（）()]/g, '');
     return {
-      kana, kanji, meaning, level,
+      kana, kanji, meaning, level, anime,
       script: /[ァ-ヺ]/.test(kana) ? 'kata' : 'hira',
       dakuten: /[゙゚]/.test(kana.normalize('NFD')),
       small: /[ゃゅょっぁぃぅぇぉャュョッァィゥェォー]/.test(kana)
@@ -1383,7 +1644,7 @@ function parseList(raw, level) {
 // ---- answer checking ----
 // Lowercase, strip accents, drop "(notes)", ignore punctuation/spaces and a leading "to / a / an / the".
 function normAns(s) {
-  s = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   s = s.replace(/\([^)]*\)/g, ' ').replace(/['’\-]/g, '');
   s = s.replace(/[^a-z0-9]+/g, ' ').trim();
   s = s.replace(/^(to|a|an|the) (?=.)/, '');
@@ -1411,11 +1672,9 @@ function isCorrect(w, input) {
 
 
 // ==== phrases ====
-// Line format:  level>English translation>chunk|chunk|...
+// Line format:  [*]<level>>English translation>chunk|chunk|...
+// Prefixing with "*" marks an iconic anime quote / catchphrase.
 // Chunk format: kanji:kana:romaji:accepted English words (alternatives joined with ~)
-// An empty kanji field means the chunk is written in kana only. An empty English field
-// means the chunk is a particle or ending that the answer does not have to cover.
-// Levels are approximate, like the word lists.
 const PHRASE_RAW = `
 5>I am a student.>私:わたし:watashi:I~me~my|:は:wa:|学生:がくせい:gakusei:student|:です。:desu.:
 5>I drink water every day.>毎日:まいにち:mainichi:every day~everyday~daily|水:みず:mizu:water|:を:o:|飲みます。:のみます。:nomimasu.:drink~drank~drunk
@@ -1440,10 +1699,19 @@ const PHRASE_RAW = `
 5>The book is on the desk.>本:ほん:hon:book|:は:wa:|机:つくえ:tsukue:desk~table|:の:no:|上:うえ:ue:on~above~top|:に:ni:|:あります。:arimasu.:
 5>I study Japanese every day.>毎日:まいにち:mainichi:every day~everyday~daily|日本語:にほんご:nihongo:Japanese|:を:o:|勉強:べんきょう:benkyou:study~learn|:します。:shimasu.:
 5>He is a teacher.>彼:かれ:kare:he~him|:は:wa:|先生:せんせい:sensei:teacher~instructor~professor|:です。:desu.:
+5>I will buy a new car.>私:わたし:watashi:I~me|:は:wa:|新しい:あたらしい:atarashii:new|車:くるま:kuruma:car~vehicle|:を:o:|買います。:かいます。:kaimasu.:buy~buying
+5>Please write your name here.>:ここ:koko:here|:に:ni:|名前:なまえ:namae:name|:を:o:|書いて:かいて:kaite:write|:ください。:kudasai.:please
+5>I do not have time today.>今日:きょう:kyou:today|:は:wa:|時間:じかん:jikan:time|:が:ga:|:ありません。:arimasen.:no~not~have
+5>Let's go together.>一緒:いっしょ:issho:together|:に:ni:|行きましょう。:いきましょう。:ikimashou.:go~let
+*5>I am going to be King of the Pirates!>海賊王:かいぞくおう:kaizokuou:pirate king~king of the pirates~pirates|:に:ni:|俺:おれ:ore:I~me|:は:wa:|:なる！:naru!:become~be~will
+*5>There is always only one truth!>真実:しんじつ:shinjitsu:truth|:は:wa:|:いつも:itsumo:always|:ひとつ！:hitotsu!:one~only~single
+*5>You are already dead.>お前:おまえ:omae:you|:は:wa:|:もう:mou:already|死んで:しんで:shinde:dead~die~dying|:いる。:iru.:
+*5>In the name of the moon, I will punish you!>月:つき:tsuki:moon|:に:ni:|:かわって:kawatte:name~behalf~place|お仕置き:おしおき:oshioki:punish~punishment|:よ！:yo!:
+*5>Do not give up!>諦めない:あきらめない:akiramenai:give up~quit~surrender|:で！:de!:not~never~don
 4>I ate breakfast this morning.>今朝、:けさ、:kesa,:this morning~morning|朝ごはん:あさごはん:asagohan:breakfast|:を:o:|食べました。:たべました。:tabemashita.:eat~ate~eaten
 4>I went to Tokyo yesterday.>昨日、:きのう、:kinou,:yesterday|東京:とうきょう:toukyou:Tokyo|:へ:e:|行きました。:いきました。:ikimashita.:go~goes~going~went~gone
 4>I do not know.>私:わたし:watashi:I~me|:は:wa:|知り:しり:shiri:know~knew|:ません。:masen.:not~never~no
-4>This bag is expensive.>:この:kono:this|:かばん:kaban:bag|:は:wa:|高い:たかい:takai:expensive~pricey~costly~high|:です。:desu.:
+4>This bag is expensive.>:この:kono:this|かばん:kaban:bag|:は:wa:|高い:たかい:takai:expensive~pricey~costly~high|:です。:desu.:
 4>I want to go to Japan.>日本:にほん:nihon:Japan|:へ:e:|行き:いき:iki:go|:たい:tai:want~wish~would like~like|:です。:desu.:
 4>I was tired, so I slept early.>疲れた:つかれた:tsukareta:tired~exhausted|:ので、:node,:so~because~since|早く:はやく:hayaku:early~soon|寝ました。:ねました。:nemashita.:sleep~slept~bed
 4>I will call you tomorrow.>明日、:あした、:ashita,:tomorrow|電話:でんわ:denwa:call~phone~telephone~ring|:します。:shimasu.:
@@ -1453,6 +1721,14 @@ const PHRASE_RAW = `
 4>The weather is nice, so let's take a walk.>天気:てんき:tenki:weather|:が:ga:|:いい:ii:good~nice~fine~great~lovely|:ので、:node,:so~because~since|散歩:さんぽ:sanpo:walk~stroll|:しましょう。:shimashou.:let~shall~together~how about
 4>When I was a child, I lived in Osaka.>子供:こども:kodomo:child~kid~childhood|:の:no:|:ころ、:koro,:when~time~as~while|大阪:おおさか:oosaka:Osaka|:に:ni:|住んで:すんで:sunde:live~lived~living~reside|:いました。:imashita.:
 4>This book is more interesting than that one.>:この:kono:this|本:ほん:hon:book|:は:wa:|:あの:ano:that|本:ほん:hon:book|:より:yori:than~more~rather~compared|面白い:おもしろい:omoshiroi:interesting~fun~funny~entertaining|:です。:desu.:
+4>Please do not worry about it.>心配:しんぱい:shinpai:worry~worried~anxious|:しない:shinai:not~don~never|:で:de:|ください。:kudasai.:please
+4>I am looking forward to tomorrow.>明日:あした:ashita:tomorrow|:を:o:|楽しみ:たのしみ:tanoshimi:look forward~looking forward~excited~anticipation|:に:ni:|:しています。:shite imasu.:
+4>I have to finish my homework tonight.>今夜、:こんや、:konya,:tonight|宿題:しゅくだい:shukudai:homework~assignment|:を:o:|終わらせなければ:おわらせなければ:owarasenakereba:finish~complete~done|:なりません。:narimasen.:have to~must~need
+*4>I must not run away.>逃げちゃ:にげちゃ:nigecha:run away~flee~escape|ダメ:だめ:dame:must not~cannot~bad~no|:だ。:da.:
+*4>Dedicate your hearts!>心臓:しんぞう:shinzou:heart~hearts|:を:o:|捧げよ！:ささげよ！:sasageyo!:dedicate~offer~give
+*4>I am not alone because I have my friends.>仲間:なかま:nakama:friends~comrades~allies|:が:ga:|:いるから、:iru kara,:because~have|俺:おれ:ore:I~me|:は:wa:|一人:ひとり:hitori:alone~one person|じゃない。:janai.:not
+*4>The world is cruel, yet very beautiful.>世界:せかい:sekai:world|:は:wa:|残酷:ざんこく:zankoku:cruel~brutal|:だ、:da,:|:でも:demo:but~yet~however|:とても:totemo:very~so|美しい。:うつくしい:utsukushii:beautiful~pretty
+*4>I am Kira.>僕:ぼく:boku:I~me|:が:ga:|:キラ:kira:Kira|:だ。:da.:
 3>The game was cancelled because it rained.>雨:あめ:ame:rain~rained|:が:ga:|降った:ふった:futta:fall~fell~rain~rained~raining~falling|:ので、:node,:because~since~so|試合:しあい:shiai:game~match|:は:wa:|中止:ちゅうし:chuushi:cancel~cancelled~canceled~called off~suspended~stopped~postponed|:に:ni:|:なりました。:narimashita.:
 3>I am thinking of changing jobs.>転職:てんしょく:tenshoku:job~jobs~career~work~employment|:しよう:shiyou:|:と:to:|思って:おもって:omotte:think~consider~plan~intend~thought~wonder|:います。:imasu.:
 3>Please tell me the reason.>理由:りゆう:riyuu:reason~why~cause|:を:o:|教えて:おしえて:oshiete:tell~teach~explain~show~know|:ください。:kudasai.:please~kindly
@@ -1463,6 +1739,15 @@ const PHRASE_RAW = `
 3>I will go even if it rains.>雨:あめ:ame:rain~rains~raining|:が:ga:|降って:ふって:futte:rain~fall|:も、:mo,:even~if~although~though~still|行きます。:いきます。:ikimasu.:go~going
 3>I will do my best.>:がんばります。:ganbarimasu.:best~try~hard~effort~endeavor~persevere~work
 3>Thank you for helping me.>手伝って:てつだって:tetsudatte:help~helping~helped~assist~assisting|:くれて:kurete:|:ありがとう。:arigatou.:thank~thanks
+3>Hard work never betrays you.>努力:どりょく:doryoku:hard work~effort|:は:wa:|裏切らない。:うらぎらない。:uragiranai.:betray~betrays~let down~fail
+3>Sorry for causing you trouble.>迷惑:めいわく:meiwaku:trouble~bother~nuisance~inconvenience|:を:o:|かけて:kakete:|すみません。:sumimasen.:sorry~apologize
+3>If you try, you can surely do it.>やって:yatte:try~do|みれば、:mireba,:if|きっと:kitto:surely~certainly~definitely|できます。:dekimasu.:can~able
+*3>If you give up, the game is already over.>諦めたら:あきらめたら:akirametara:give up~quit|そこで:sokode:there~right then|試合:しあい:shiai:game~match|終了:しゅうりょう:shuuryou:over~end~finished|:ですよ。:desu yo.:
+*3>People die when they are killed.>人:ひと:hito:people~person~human|:は:wa:|殺されれば:ころされれば:korosarereba:killed~murdered~slain|死ぬ。:しぬ。:shinu.:die~dies~dead
+*3>Don't worry, because I am the strongest.>大丈夫、:だいじょうぶ、:daijoubu,:worry~all right~alright~fine|僕:ぼく:boku:I~me|最強:さいきょう:saikyou:strongest|だから。:dakara.:because~since
+*3>My drill is the drill that will pierce the heavens!>俺:おれ:ore:my~I|:の:no:|:ドリル:doriru:drill|:は:wa:|天:てん:ten:heaven~heavens~sky|:を:o:|突く:つく:tsuku:pierce~break|ドリル:doriru:drill|:だ！:da!:
+*3>If you do not fight, you cannot win.>戦わなければ:たたかわなければ:tatakawanakereba:fight~battle|勝てない。:かてない。:katenai.:win~cannot
+*3>What changes the world is always a handful of courage.>世界:せかい:sekai:world|:を:o:|変える:かえる:kaeru:change~changes|:の:no|:は:wa:|:いつも:itsumo:always|ほんの一握り:ほんのひとにぎり:honno hitonigiri:handful~bit~little|:の:no:|勇気:ゆうき:yuuki:courage~bravery|:だ。:da.:
 2>I have no choice but to give up.>諦める:あきらめる:akirameru:give up~gave up~giving up~quit~abandon~surrender|:しか:shika:only~but~except~other~choice|:ありません。:arimasen.:no~not~nothing~without~cannot
 2>I should have studied more.>:もっと:motto:more~harder~further~longer|勉強:べんきょう:benkyou:study~studied~studying|:すれば:sureba:|:よかった。:yokatta.:should~wish~better~good~regret~ought
 2>Despite being busy, he came.>忙しい:いそがしい:isogashii:busy|:にもかかわらず、:nimo kakawarazu,:despite~although~though~spite~however~still~but|彼:かれ:kare:he~him|:は:wa:|来ました。:きました。:kimashita.:come~came~arrive~arrived~attend~attended~show up
@@ -1471,17 +1756,29 @@ const PHRASE_RAW = `
 2>The price will rise next month.>来月、:らいげつ、:raigetsu,:next month~next|値段:ねだん:nedan:price~prices~cost|:が:ga:|上がります。:あがります。:agarimasu.:rise~rises~rising~go up~goes up~going up~increase~increases~climb
 2>I would like to make a reservation.>予約:よやく:yoyaku:reservation~booking~reserve~book|:を:o:|:お願いします。:onegaishimasu.:please~request~like~want~would~ask
 2>He explained the problem in detail.>彼:かれ:kare:he~him|:は:wa:|問題:もんだい:mondai:problem~issue~question~trouble|:を:o:|詳しく:くわしく:kuwashiku:detail~detailed~thoroughly~fully~closely|説明しました。:せつめいしました。:setsumei shimashita.:explain~explained~explaining~described~describe
+2>Regardless of the weather, the event will be held.>天候:てんこう:tenkou:weather|:にかかわらず、:nikakawarazu,:regardless~despite~no matter|イベント:ibento:event|:は:wa:|開催:かいさい:kaisai:held~hold~take place|:されます。:saremasu.:
+2>We must consider the impact on the environment.>環境:かんきょう:kankyou:environment|:へ:e:|:の:no:|影響:えいきょう:eikyou:impact~effect~influence|:を:o:|考慮:こうりょ:kouryo:consider~consideration|:しなければ:shinakereba:must~have to|なりません。:narimasen.:
+2>Pull yourself together and try again.>気:き:ki:|を:o:|取り直して、:とりなおして、:torinaoshite,:pull yourself together~recover~regain|もう一度:もういちど:mou ichido:again~once more|挑戦:ちょうせん:chousen:try~challenge|:しよう。:shiyou.:let~shall
+*2>Those who do not know true pain can never understand true peace.>本当:ほんとう:hontou:true~real|の:no:|痛み:いたみ:itami:pain~suffering|:を:o:|知らぬ:しらぬ:shiranu:know~not|者:もの:mono:those~person~one|:に:ni:|本当:ほんとう:hontou:true~real|の:no:|平和:へいわ:heiwa:peace|:は:wa:|分からん。:わからん。:wakaran.:understand~know~never
+*2>There is no such thing as fate; you decide it yourself.>運命:うんめい:sadame:fate~destiny|:など:nado:|:ない、:nai,:no~not|自分:じぶん:jibun:yourself~oneself~self|:で:de:|決める:きめる:kimeru:decide~determine|ものだ。:monoda.:
+*2>People become strong because they have something to protect.>守りたい:まもりたい:mamoritai:protect~defend|もの:mono:something~thing|:が:ga:|:あるから:aru kara:because~have|人:ひと:hito:people~person|は:wa:|強く:つよく:tsuyoku:strong|なれる。:nareru.:become~can
+*2>You cannot change the past, but you can change the future.>過去:かこ:kako:past|:は:wa:|変えられない:かえられない:kaerarenai:change~cannot|が、:ga,:but~however|未来:みらい:mirai:future|:は:wa:|変えられる。:かえられる。:kaerareru.:change~can
+*2>Human strength is the strength to change oneself.>人間:にんげん:ningen:human~humans~people|:の:no:|強さ:つよさ:tsuyosa:strength|:とは:towa:|自分:じぶん:jibun:oneself~yourself~self|:を:o:|変える:かえる:kaeru:change|強さ:つよさ:tsuyosa:strength|:だ。:da.:
+*2>Miracles are something you make happen.>奇跡:きせき:kiseki:miracle~miracles|:は:wa:|起こす:おこす:okosu:happen~make~create|ものだ。:monoda.:
 `;
 
 const PHRASES = PHRASE_RAW.trim().split('\n').filter(l => l.trim()).map(line => {
-  const [lv, english, rest] = line.split('>');
+  let t = line.trim();
+  const anime = t.startsWith('*');
+  if (anime) t = t.slice(1).trim();
+  const [lv, english, rest] = t.split('>');
   const chunks = rest.split('|').map(c => {
     const [k, h, r, g] = c.trim().split(':');
     return { k: k || h, h, r, g: (g || '').split('~').map(x => x.trim()).filter(Boolean) };
   });
   return {
     id: 'p:' + chunks.map(c => c.h).join(''),
-    level: +lv, english: english.trim(), chunks,
+    level: +lv, anime, english: english.trim(), chunks,
     kana: chunks.map(c => c.h).join(''),
     kanji: chunks.map(c => c.k).join(''),
     romaji: chunks.map(c => c.r).join(' ')
@@ -1492,7 +1789,7 @@ const PHRASES = PHRASE_RAW.trim().split('\n').filter(l => l.trim()).map(line => 
 // An answer passes when every chunk that carries a meaning has one of its accepted English
 // words somewhere in the answer. Contractions are expanded so "don't" supplies "not".
 function answerTokens(s) {
-  s = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   s = s.replace(/n['’]t\b/g, ' not').replace(/['’]m\b/g, ' am').replace(/['’]ll\b/g, ' will')
        .replace(/['’]ve\b/g, ' have').replace(/['’]re\b/g, ' are').replace(/['’]d\b/g, ' would')
        .replace(/['’]s\b/g, '').replace(/['’]/g, '');
@@ -1520,8 +1817,15 @@ const KANA_WORDS = [];
     parseList(raw, lv).forEach(w => {
       w.id = w.kana + '|' + w.kanji;
       if (seenIds.has(w.id)) return;
+      let segs;
+      try {
+        segs = segment(w.kana);
+      } catch (err) {
+        console.warn('Skipping invalid kana entry:', w, err);
+        return;
+      }
       seenIds.add(w.id);
-      w.romaji = canonical(segment(w.kana));
+      w.romaji = canonical(segs);
       w.answers = buildAnswers(w.meaning);
       WORDS.push(w);
       if (!seenKana.has(w.kana)) { seenKana.add(w.kana); KANA_WORDS.push(w); }
@@ -1535,6 +1839,7 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
 (function () {
   const $ = (id) => document.getElementById(id);
   const CLEAR_AT = 5;
+  const MAX_REVIEW_RATIO = 0.2; // Re-practice / review items never exceed 20% of a session
   const TAB_KEY = 'drill:tab';
 
   function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -1545,13 +1850,51 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
     if (el) el.checked = true;
   }
 
+  // Match missed phrase chunks back to VOCAB entries and queue them in Vocab's review list.
+  // Returns an array of matched vocab word objects that were added/updated.
+  function syncMissedPhraseVocabToVocab(phrase, chunkStatus) {
+    if (!phrase || !Array.isArray(phrase.chunks) || !Array.isArray(chunkStatus)) return [];
+    const vocabMode = MODES && MODES.vocab;
+    if (!vocabMode) return [];
+
+    const added = [];
+    const seen = new Set();
+
+    phrase.chunks.forEach((ch, idx) => {
+      if (chunkStatus[idx] !== false) return;
+      if (!ch.g || !ch.g.length) return;
+
+      const cleanKana = (ch.h || '').replace(/[。、！？!?・…「」『』（）()\s　]/g, '');
+      const cleanKanji = (ch.k || '').replace(/[。、！？!?・…「」『』（）()\s　]/g, '');
+      if (!cleanKana && !cleanKanji) return;
+
+      // Prefer exact kana + kanji match, then kana match, then kanji match
+      const match =
+        WORDS.find(w => cleanKana && cleanKanji && w.kana === cleanKana && w.kanji === cleanKanji) ||
+        WORDS.find(w => cleanKana && w.kana === cleanKana) ||
+        WORDS.find(w => cleanKanji && (w.kanji === cleanKanji || w.kana === cleanKanji));
+
+      if (!match || seen.has(match.id)) return;
+      seen.add(match.id);
+
+      const r = vocabMode.data.review[match.id] || (vocabMode.data.review[match.id] = { right: 0, missed: 0, fromPhrase: true });
+      r.missed = (r.missed || 0) + 1;
+      r.fromPhrase = true;
+      r.last = Date.now();
+      added.push(match);
+    });
+
+    if (added.length) saveData(vocabMode);
+    return added;
+  }
+
   // ---- practice elements (shared by both modes) ----
-  const wordEl = $('word'), subEl = $('word-sub'), meaningEl = $('meaning'), romajiEl = $('romaji'), revealEl = $('reveal');
+  const wordEl = $('word'), subEl = $('word-sub'), meaningEl = $('meaning'), romajiEl = $('romaji'), revealEl = $('reveal'), animeTagEl = $('anime-tag');
   const input = $('answer'), field = $('field'), msg = $('msg');
 
   function renderSegs(w, statuses, cls) {
     wordEl.textContent = '';
-    wordEl.style.setProperty('--n', [...w.kana].length);
+    wordEl.style.setProperty('--n', Math.min([...w.kana].length, 14));
     w.segs.forEach((seg, i) => {
       const sp = document.createElement('span');
       sp.className = 'seg' + (cls ? ' ' + cls : (statuses && statuses[i] !== 'ok' ? ' ' + statuses[i] : ''));
@@ -1568,7 +1911,7 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
   const MODES = {
     kana: {
       key: 'kana', p: 'k-', dataKey: 'kana-drill:v1', setKey: 'kana-drill:settings',
-      defaults: { script: 'both', level: '2', dakuten: true, small: true, meaning: false, count: 10 },
+      defaults: { script: 'both', level: '2', dakuten: true, small: true, anime: true, meaning: false, count: 10 },
       all: KANA_WORDS,
       idItem: (w) => w.kana,
       idle: { sub: 'ひらがな · カタカナ', title: 'Kana Drill' },
@@ -1577,16 +1920,18 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
       read() {
         return {
           script: radio('k-script'), level: radio('k-level'),
-          dakuten: $('k-optDakuten').checked, small: $('k-optSmall').checked, meaning: $('k-optMeaning').checked,
+          dakuten: $('k-optDakuten').checked, small: $('k-optSmall').checked,
+          anime: $('k-optAnime').checked, meaning: $('k-optMeaning').checked,
           count: +radio('k-count')
         };
       },
       apply(s) {
         setRadio('k-script', s.script); setRadio('k-level', s.level); setRadio('k-count', s.count);
-        $('k-optDakuten').checked = !!s.dakuten; $('k-optSmall').checked = !!s.small; $('k-optMeaning').checked = !!s.meaning;
+        $('k-optDakuten').checked = !!s.dakuten; $('k-optSmall').checked = !!s.small;
+        $('k-optAnime').checked = s.anime !== false; $('k-optMeaning').checked = !!s.meaning;
       },
       filter(s) {
-        return KANA_WORDS.filter(w => levelOk(w, s.level) && (s.script === 'both' || w.script === s.script) && (s.dakuten || !w.dakuten) && (s.small || !w.small));
+        return KANA_WORDS.filter(w => levelOk(w, s.level) && (s.script === 'both' || w.script === s.script) && (s.dakuten || !w.dakuten) && (s.small || !w.small) && (s.anime || !w.anime));
       },
       reviewPool(s, pool) { return pool.filter(w => this.data.review[this.idItem(w)]); },
       prep(w) { return Object.assign({}, w, { segs: segment(w.kana) }); },
@@ -1595,22 +1940,24 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
         const due = pool.filter(w => this.data.review[this.idItem(w)]).length;
         return {
           reviewSub: rvCount
-            ? (due ? due + ' fit these settings and will come back. ' : 'None fit these settings right now. ') + 'Each clears after ' + CLEAR_AT + ' sessions passed (1 mistake is allowed).'
-            : 'Words you fail are saved here and return in later sessions.',
+            ? (due ? due + ' fit these settings and will come back. ' : 'None fit these settings right now. ') + 'Each clears after ' + CLEAR_AT + ' sessions answered right.'
+            : 'Words you miss are saved here and return in later sessions.',
           disabled: pool.length === 0,
           note: pool.length === 0
             ? 'No words match these settings. Turn an option back on.'
-            : pool.length + ' words match' + (pool.length < s.count ? ' · this session will have ' + Math.min(s.count, pool.length) : '')
+            : pool.length + ' words & phrases match' + (pool.length < s.count ? ' · this session will have ' + Math.min(s.count, pool.length) : '')
         };
       },
       brand(s, n) {
-        const opts = [levelLabel(s.level) + ' vocabulary', n + (n === 1 ? ' word' : ' words')];
+        const opts = [levelLabel(s.level) + ' vocabulary', n + (n === 1 ? ' item' : ' items')];
         if (!s.dakuten) opts.push('no dakuten');
         if (!s.small) opts.push('no small kana');
+        if (!s.anime) opts.push('no anime quotes');
         if (s.meaning) opts.push('hints on');
         return { sub: SCRIPT_JP[s.script], title: SCRIPT_TITLE[s.script], opts: opts.join(' · ') };
       },
       renderCard(w, s) {
+        animeTagEl.hidden = !w.anime;
         wordEl.className = 'word'; wordEl.lang = 'ja';
         subEl.textContent = '';
         renderSegs(w, null);
@@ -1623,8 +1970,13 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
         renderSegs(c.w, null, 'good');
         romajiEl.textContent = canonical(c.w.segs);
         romajiEl.className = 'romaji good';
+        if (c.w.anime) animeTagEl.hidden = false;
       },
-      reveal(c) { romajiEl.textContent = canonical(c.w.segs); romajiEl.className = 'romaji'; },
+      reveal(c) {
+        romajiEl.textContent = canonical(c.w.segs);
+        romajiEl.className = 'romaji';
+        if (c.w.anime) animeTagEl.hidden = false;
+      },
       listItem(w, badge, good) {
         return makeItem(w.kana, canonical(w.segs || segment(w.kana)), ' · ' + (w.kanji ? w.kanji + ' · ' : '') + w.meaning, badge, good);
       }
@@ -1632,7 +1984,7 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
 
     vocab: {
       key: 'vocab', p: 'v-', dataKey: 'vocab-drill:v1', setKey: 'vocab-drill:settings',
-      defaults: { level: '2', kanji: true, kana: true, romaji: false, count: 10 },
+      defaults: { level: '2', kanji: true, kana: true, romaji: false, anime: true, count: 10 },
       all: WORDS,
       idItem: (w) => w.id,
       idle: { sub: '単語練習 · N5 – N2', title: 'Vocab Drill' },
@@ -1641,28 +1993,30 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
       read() {
         return {
           level: radio('v-level'),
-          kanji: $('v-optKanji').checked, kana: $('v-optKana').checked, romaji: $('v-optRomaji').checked,
+          kanji: $('v-optKanji').checked, kana: $('v-optKana').checked,
+          romaji: $('v-optRomaji').checked, anime: $('v-optAnime').checked,
           count: +radio('v-count')
         };
       },
       apply(s) {
         setRadio('v-level', s.level); setRadio('v-count', s.count);
-        $('v-optKanji').checked = !!s.kanji; $('v-optKana').checked = !!s.kana; $('v-optRomaji').checked = !!s.romaji;
+        $('v-optKanji').checked = !!s.kanji; $('v-optKana').checked = !!s.kana;
+        $('v-optRomaji').checked = !!s.romaji; $('v-optAnime').checked = s.anime !== false;
       },
-      filter(s) { return WORDS.filter(w => levelOk(w, s.level)); },
-      reviewPool() { return WORDS.filter(w => this.data.review[w.id]); },
+      filter(s) { return WORDS.filter(w => levelOk(w, s.level) && (s.anime || !w.anime)); },
+      reviewPool(s, pool) { return pool.filter(w => this.data.review[w.id]); },
       prep(w) { return w; },
       valid(s) { return s.kanji || s.kana || s.romaji; },
       status(s, pool, rvCount) {
         const noDisplay = !(s.kanji || s.kana || s.romaji);
         return {
           reviewSub: rvCount
-            ? 'They come back in later sessions. Each clears after ' + CLEAR_AT + ' sessions passed (1 mistake is allowed).'
-            : 'Words you fail are saved here and return in later sessions.',
+            ? 'They come back in later sessions. Each clears after ' + CLEAR_AT + ' sessions answered right first try.'
+            : 'Words you get wrong are saved here and return in later sessions.',
           disabled: noDisplay || pool.length === 0,
           note: noDisplay
             ? 'Turn on at least one of kanji, kana or romaji.'
-            : pool.length + ' words at this level' + (pool.length < s.count ? ' · this session will have ' + pool.length : '')
+            : pool.length + ' words & phrases at this level' + (pool.length < s.count ? ' · this session will have ' + pool.length : '')
         };
       },
       brand(s, n) {
@@ -1670,10 +2024,12 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
         if (s.kanji) shows.push('kanji');
         if (s.kana) shows.push('kana');
         if (s.romaji) shows.push('romaji');
+        const opts = ['Card shows ' + shows.join(' + '), n + (n === 1 ? ' item' : ' items')];
+        if (!s.anime) opts.push('no anime quotes');
         return {
           sub: '単語練習 · ' + levelLabel(s.level),
           title: (s.level === 'core' ? 'Basics' : 'N' + s.level) + ' Vocab Drill',
-          opts: ['Card shows ' + shows.join(' + '), n + (n === 1 ? ' word' : ' words')].join(' · ')
+          opts: opts.join(' · ')
         };
       },
       renderCard(w, s) {
@@ -1683,11 +2039,13 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
         if (s.romaji) lines.push({ t: w.romaji, ro: true });
         if (!lines.length) lines.push({ t: w.kana, ro: false });
         const main = lines[0];
+        animeTagEl.hidden = !w.anime;
         wordEl.textContent = main.t;
         wordEl.removeAttribute('aria-label');
         wordEl.className = 'word' + (main.ro ? ' ro' : '');
         wordEl.lang = main.ro ? 'en' : 'ja';
-        wordEl.style.setProperty('--n', main.ro ? Math.max(main.t.length * 0.55, 3) : Math.max([...main.t].length, 2));
+        const len = main.ro ? Math.max(main.t.length * 0.55, 3) : Math.max([...main.t].length, 2);
+        wordEl.style.setProperty('--n', Math.min(len, 14));
         subEl.textContent = '';
         lines.slice(1).forEach(l => {
           const d = document.createElement('div');
@@ -1708,16 +2066,24 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
 
     phrase: {
       key: 'phrase', p: 'p-', dataKey: 'phrase-drill:v1', setKey: 'phrase-drill:settings',
-      defaults: { level: '5', show: 'kana', count: 10 },
+      defaults: { level: '2', show: 'kana', anime: true, count: 10 },
       all: PHRASES,
       idItem: (w) => w.id,
       idle: { sub: '文練習 · 英訳', title: 'Phrase Drill' },
       placeholder: 'Type the English translation', aria: 'English translation',
       delay: 1800, skipOnEnter: true,
-      read() { return { level: radio('p-level'), show: radio('p-show'), count: +radio('p-count') }; },
-      apply(s) { setRadio('p-level', s.level); setRadio('p-show', s.show); setRadio('p-count', s.count); },
-      filter(s) { return PHRASES.filter(w => w.level >= +s.level); },
-      reviewPool() { return PHRASES.filter(w => this.data.review[w.id]); },
+      read() {
+        return {
+          level: radio('p-level'), show: radio('p-show'),
+          anime: $('p-optAnime').checked, count: +radio('p-count')
+        };
+      },
+      apply(s) {
+        setRadio('p-level', s.level); setRadio('p-show', s.show); setRadio('p-count', s.count);
+        $('p-optAnime').checked = s.anime !== false;
+      },
+      filter(s) { return PHRASES.filter(w => w.level >= +s.level && (s.anime || !w.anime)); },
+      reviewPool(s, pool) { return pool.filter(w => this.data.review[w.id]); },
       prep(w) { return w; },
       valid() { return true; },
       status(s, pool, rvCount) {
@@ -1731,13 +2097,16 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
       },
       brand(s, n) {
         const shown = { romaji: 'romaji', kana: 'kana', kanji: 'kana + kanji' }[s.show];
+        const opts = ['Shown in ' + shown, n + (n === 1 ? ' phrase' : ' phrases')];
+        if (!s.anime) opts.push('no anime quotes');
         return {
           sub: '文練習 · ' + phraseLevelLabel(s.level),
           title: 'N' + s.level + ' Phrase Drill',
-          opts: 'Shown in ' + shown + ' · ' + n + (n === 1 ? ' phrase' : ' phrases')
+          opts: opts.join(' · ')
         };
       },
       renderCard(w, s) {
+        animeTagEl.hidden = !w.anime;
         wordEl.className = 'word phrase' + (s.show === 'romaji' ? ' ro' : '');
         wordEl.lang = s.show === 'romaji' ? 'en' : 'ja';
         wordEl.removeAttribute('aria-label');
@@ -1746,20 +2115,31 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
       },
       empty(val) { return !val.trim(); },
       check(c, val) { c.st = phraseStatus(c.w, val); return c.st.every(Boolean); },
-      onFail(c) { renderPhrase(c.w, c.st, null, S.settings.show); },
+      onFail(c) {
+        renderPhrase(c.w, c.st, null, S.settings.show);
+        if (c.attempts >= 2 && !c.vocabSynced) {
+          c.vocabSynced = true;
+          const imported = syncMissedPhraseVocabToVocab(c.w, c.st);
+          if (imported.length && S) {
+            imported.forEach(item => {
+              if (!S.importedVocab.some(x => x.id === item.id)) {
+                S.importedVocab.push(item);
+              }
+            });
+          }
+        }
+      },
       onCorrect(c) {
         const show = S.settings.show;
         renderPhrase(c.w, null, 'good', show);
         revealEl.textContent = c.w.english; revealEl.className = 'reveal good';
-        const other = { kanji: c.w.kanji, kana: c.w.kana, romaji: c.w.romaji };
-        ['kanji', 'kana', 'romaji'].filter(k => k !== show && !(k === 'kanji' && other.kanji === other.kana)).forEach(k => {
-          const d = document.createElement('div');
-          d.className = k === 'romaji' ? 'ro' : 'jp';
-          d.textContent = other[k];
-          subEl.appendChild(d);
-        });
+        renderPhraseDetails(c.w, show);
       },
-      reveal(c) { revealEl.textContent = c.w.english; revealEl.className = 'reveal'; },
+      reveal(c) {
+        revealEl.textContent = c.w.english;
+        revealEl.className = 'reveal';
+        renderPhraseDetails(c.w, S.settings.show);
+      },
       listItem(w, badge, good) { return makeItem(w.kanji, w.english, ' · ' + w.romaji, badge, good); }
     }
   };
@@ -1775,6 +2155,43 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
       wordEl.appendChild(sp);
     });
     wordEl.setAttribute('aria-label', p.kana);
+  }
+
+  // Render alternate scripts + word-by-word interlinear breakdown in the reveal area
+  function renderPhraseDetails(p, show) {
+    subEl.textContent = '';
+    const other = { kanji: p.kanji, kana: p.kana, romaji: p.romaji };
+    ['kanji', 'kana', 'romaji']
+      .filter(k => k !== show && !(k === 'kanji' && other.kanji === other.kana))
+      .forEach(k => {
+        const d = document.createElement('div');
+        d.className = k === 'romaji' ? 'ro' : 'jp';
+        d.textContent = other[k];
+        subEl.appendChild(d);
+      });
+
+    const gloss = document.createElement('div');
+    gloss.className = 'gloss';
+    p.chunks.forEach(c => {
+      const item = document.createElement('span');
+      item.className = 'gloss-item';
+
+      const gk = document.createElement('span');
+      gk.className = 'gk';
+      gk.textContent = show === 'kana' ? c.h : c.k;
+
+      const gr = document.createElement('span');
+      gr.className = 'gr';
+      gr.textContent = c.r.replace(/[。、！？!?]+$/g, '');
+
+      const ge = document.createElement('span');
+      ge.className = 'ge';
+      ge.textContent = c.g[0] || '—';
+
+      item.append(gk, gr, ge);
+      gloss.appendChild(item);
+    });
+    subEl.appendChild(gloss);
   }
 
   function makeItem(big, bold, rest, badgeText, good) {
@@ -1831,8 +2248,9 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
     const m = cur, s = m.read(), pool = m.filter(s);
     const rvCount = m.all.filter(w => m.data.review[m.idItem(w)]).length;
     const st = m.status(s, pool, rvCount);
-    $(m.p + 'review-title').textContent = rvCount ? rvCount + (rvCount === 1 ? ' word in review' : ' words in review') : 'Review list is empty';
-    $(m.p + 'review-sub').textContent = st.reviewSub;
+    const capNote = 'Re-practice is capped at 20% per session.';
+    $(m.p + 'review-title').textContent = rvCount ? rvCount + (rvCount === 1 ? ' item in review' : ' items in review') : 'Review list is empty';
+    $(m.p + 'review-sub').textContent = st.reviewSub + ' ' + capNote;
     $(m.p + 'reset-btn').hidden = !(rvCount || m.data.sessions);
     $(m.p + 'start-btn').disabled = st.disabled;
     $(m.p + 'pool-note').textContent = st.note;
@@ -1853,12 +2271,13 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
     const pool = m.filter(s);
     if (!pool.length) return;
     const n = Math.min(s.count, pool.length);
-    // up to half the session comes from the review list, the rest is fresh words
-    const rev = shuffle(m.reviewPool(s, pool)).slice(0, Math.ceil(n / 2));
+    // Cap review / re-practice items at 20% of the session so sessions stay focused on fresh items
+    const maxReview = Math.floor(n * MAX_REVIEW_RATIO);
+    const rev = shuffle(m.reviewPool(s, pool)).slice(0, maxReview);
     const taken = new Set(rev.map(m.idItem));
     const fresh = shuffle(pool.filter(w => !taken.has(m.idItem(w)))).slice(0, n - rev.length);
     const words = shuffle(rev.concat(fresh)).map(w => ({ w: m.prep(w), wasReview: !!m.data.review[m.idItem(w)] }));
-    S = { mode: m, words, i: 0, results: [], cleared: [], settings: s, cur: null, done: false };
+    S = { mode: m, words, i: 0, results: [], cleared: [], importedVocab: [], settings: s, cur: null, done: false };
     setBrand(m.brand(s, words.length));
     // per-mode practice layout
     const isKana = m.key === 'kana';
@@ -1879,6 +2298,7 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
     setProgress(S.i);
     meaningEl.textContent = ''; romajiEl.textContent = ''; romajiEl.className = 'romaji';
     revealEl.textContent = ''; revealEl.className = 'reveal';
+    animeTagEl.hidden = true;
     m.renderCard(w, S.settings);
     msg.textContent = ''; msg.className = 'msg';
     field.className = 'field';
@@ -1982,6 +2402,16 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
       const p = m.data.review[m.idItem(r.word)];
       return m.listItem(r.word, (p ? p.right : 0) + '/' + CLEAR_AT);
     }));
+    const noteEl = $('imported-vocab-note');
+    if (m.key === 'phrase' && S.importedVocab && S.importedVocab.length) {
+      const labels = S.importedVocab.map(w => (w.kanji ? w.kanji + ' (' + w.kana + ')' : w.kana));
+      noteEl.textContent = 'Sent to Vocab review (' + Math.round(MAX_REVIEW_RATIO * 100) + '% max per session): ' + labels.join(', ');
+      noteEl.hidden = false;
+      $('missed-card').hidden = false;
+    } else {
+      noteEl.textContent = '';
+      noteEl.hidden = true;
+    }
     fill('progress-list', 'progress-card', S.results.filter(r => r.progressed).map(r => m.listItem(r.word, m.data.review[m.idItem(r.word)].right + '/' + CLEAR_AT, true)));
     fill('cleared-list', 'cleared-card', S.cleared.map(w => m.listItem(w, 'Cleared', true)));
     show('results');
@@ -2036,7 +2466,6 @@ function levelLabel(sel) { return sel === 'core' ? 'Basics' : 'Basics – N' + s
   $('settings-btn').addEventListener('click', goSetup);
   goSetup();
 })();
-
 </script>
-
-</body></html>
+</body>
+</html>
