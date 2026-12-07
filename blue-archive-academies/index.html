@@ -1025,7 +1025,7 @@ async function tierReset(){
   tierNext(); renderMeter(); if(tiersOpen) renderTiers();
 }
 
-/* ----- result button: locked + filling with confidence ("Confidence: NN%"), then ready (pop animation, then "Result Ready (NN%)") ----- */
+/* ----- result button: locked + filling with confidence ("Confidence: NN%"), then ready (pop animation, then "Get Your Tier List! (NN%)") ----- */
 const dispConf=()=>nerdOn||DEV?tC.confidence:Math.max(tC.confidence,T.peak||0);   // audience: never lower than the best value seen; nerd / dev: the true (jittery) number
 const $saveMain=document.getElementById("save-main");
 let saveState=null, saveTimer=0, saveMsg=null;         // saveState: null (first paint) | "locked" | "unlocking" (animation) | "ready"
@@ -1045,7 +1045,7 @@ function renderSaveBtn(){
   b.classList.toggle("ready",ready);
   b.style.setProperty("--fill",confColor(pct)); b.style.setProperty("--p",(ready?100:pct).toFixed(1)+"%");
   b.disabled=!ready||saveMsg!==null;
-  $saveMain.textContent=saveMsg!==null?saveMsg:ready?(saveState==="unlocking"?"Unlocked!":"Result Ready ("+shown+"%)"):"Confidence: "+shown+"%";
+  $saveMain.textContent=saveMsg!==null?saveMsg:ready?(saveState==="unlocking"?"Unlocked!":"Get Your Tier List! ("+shown+"%)"):"Confidence: "+shown+"%";
   const why="Confidence = how far your tier list is beyond random guessing, from the expected share of characters whose tier is at most one step off. It is estimated from your own votes, so consistent voters finish sooner. S and A are held to a higher standard than the other tiers";
   b.setAttribute("aria-label",ready?"Your result is ready. Save your final tier as an image. Confidence "+shown+" percent":"Save final tier, locked. Confidence "+shown+" percent, unlocks at "+Math.round(TS.LIGHT_GREEN)+" percent");
   b.title=ready?"Click to save your final tier as an image":"Your result unlocks at "+Math.round(TS.LIGHT_GREEN)+"% confidence, once S and A are solid. "+why;
