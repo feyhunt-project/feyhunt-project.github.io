@@ -1236,23 +1236,47 @@ function loadImg(url,ms=6000){
     im.src=url;
   });
 }
-async function buildTierImage(){
+/* Portraits must all be in the saved image: few downloads at a time (so the timeout measures one file, not the queue),
+   3 attempts each, and whatever succeeds is kept so a second click only fetches what is still missing. */
+const portraitCache=new Map();   // url -> loaded Image
+async function loadPortrait(url){
+  if(portraitCache.has(url)) return portraitCache.get(url);
+  for(let attempt=0;attempt<3;attempt++){
+    if(attempt) await sleep(800*attempt);
+    const im=await loadImg(url,20000);
+    if(im){ if(im.decode) await im.decode().catch(()=>{}); portraitCache.set(url,im); return im; }
+  }
+  // a file that really does not exist gets the initials tile, like on screen; any other failure stops the save
+  const gone=await fetch(url,{method:"HEAD",cache:"no-store"}).then(r=>r.status===404||r.status===410,()=>false);
+  if(gone){ console.warn("portrait file not found:",url); return null; }
+  return undefined;
+}
+async function loadPortraits(urls,progress){
+  const out=new Array(urls.length); let next=0, done=0;
+  const worker=async()=>{ while(next<urls.length){ const i=next++; out[i]=urls[i]?await loadPortrait(urls[i]):null; progress(++done,urls.length); } };
+  await Promise.all(Array.from({length:6},worker));
+  const missing=out.filter(v=>v===undefined).length;
+  if(missing) throw Object.assign(new Error(missing+" portraits failed to load"),{userMsg:missing+" not loaded, try again"});
+  return out;
+}
+async function buildTierImage(progress=()=>{}){
+  const tiers=tB.tiers;   // snapshot: a vote cast while portraits download must not change this image halfway
   const N=characters.length, votes=T.votes.length, pct=dispConf(), level=pct>=TS.LIGHT_GREEN?"green":pct>=TS.LIGHT_YELLOW?"yellow":"red";
   const link=shareLink();
   let qr=null;                                         // QR code of the link (skipped, with a console warning, if it can't be built)
   try{ const q=qrcode(0,"M"); q.addData(link); q.make(); qr={n:q.getModuleCount(),dark:(r,k)=>q.isDark(r,k)}; }catch(e){ console.warn("QR code skipped:",e); }
   const qz=3, cell=qr?Math.max(3,Math.floor(190/(qr.n+2*qz))):0, Q=qr?cell*(qr.n+2*qz):0;
-  const L=siLayout(tB.tiers.map(t=>t.length),qr?Q+36:undefined); L.qrCell=cell; L.qz=qz;
+  const L=siLayout(tiers.map(t=>t.length),qr?Q+36:undefined); L.qrCell=cell; L.qz=qz;
   const layer=document.querySelector(".bg-layer.on"), m=layer&&/url\(["']?([^"')]+)["']?\)/.exec(layer.style.backgroundImage||"");
-  const flat=tB.tiers.flat();
-  const [bg,...imgs]=await Promise.all([loadImg(m&&m[1]),...flat.map(it=>{ const c=charById.get(it.id); return loadImg(c.portrait?encodeURI(c.portrait):""); })]);
+  const flat=tiers.flat();
+  const [bg,imgs]=await Promise.all([loadImg(m&&m[1]),loadPortraits(flat.map(it=>{ const c=charById.get(it.id); return c.portrait?encodeURI(c.portrait):""; }),progress)]);
   const logo=LOGO_URL?await loadImg(LOGO_URL):null;    // top-left brand mark; null (skipped) if the file is missing
   const imgOf=new Map(flat.map((it,i)=>[it.id,imgs[i]]));
   const D={
     title:PAGE_TITLE,
     subtitle:N+" characters · "+votes+" vote"+(votes===1?"":"s")+" · my tier list",
     pill:{text:(level==="green"?"Confidence ":"Draft · ")+Math.round(pct)+"%"+(level==="green"?"":" confidence"),color:level==="green"?"#9bd17b":level==="yellow"?"#f2c94c":"#ff6b6b"},
-    tiers:tB.tiers.map((items,b)=>({label:TS.LABELS[b],color:TIER_COLORS[b],items:items.map(it=>{ const c=charById.get(it.id); return {name:c.name,initials:c.name.split(" ").map(w=>w[0]).join("").slice(0,2),img:imgOf.get(it.id)}; })})),
+    tiers:tiers.map((items,b)=>({label:TS.LABELS[b],color:TIER_COLORS[b],items:items.map(it=>{ const c=charById.get(it.id); return {name:c.name,initials:c.name.split(" ").map(w=>w[0]).join("").slice(0,2),img:imgOf.get(it.id)}; })})),
     bg, logo, footerL:new Date().toISOString().slice(0,10), footerR:SHARE_IMAGE_FOOTER, font:getComputedStyle(document.body).fontFamily,
     qr, cta:SHARE_CTA, link:link.replace(/^https?:\/\//,"").replace(/\/$/,"")
   };
@@ -1266,12 +1290,12 @@ async function openShot(btn){
   const label=btn.textContent, say=t=>{ if(btn===$shotCta){ saveMsg=t; renderSaveBtn(); } else btn.textContent=t; };
   btn.disabled=true; say("Building…");
   try{
-    const blob=await buildTierImage();
+    const blob=await buildTierImage((n,total)=>say("Loading "+n+"/"+total));
     if(shotURL) URL.revokeObjectURL(shotURL);
     shotURL=URL.createObjectURL(blob); $shotImg.src=shotURL; $shotDl.href=shotURL;
     shotReturnFocus=btn; $shot.hidden=false; $shotClose.focus();
   }catch(e){
-    console.error(e); say("Try again"); await sleep(1600);
+    console.error(e); say(e.userMsg||"Try again"); await sleep(2500);
   }finally{ if(btn===$shotCta){ saveMsg=null; renderSaveBtn(); } else{ btn.disabled=false; btn.textContent=label; } }
 }
 function closeShot(){
